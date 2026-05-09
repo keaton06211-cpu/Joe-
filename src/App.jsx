@@ -1,0 +1,686 @@
+import { useState, useRef } from "react";
+
+// ── Constants ────────────────────────────────────────────────────
+const JLPT_LEVELS = ["全部","N5","N4","N3","N2","N1"];
+const POS_LIST    = ["名詞","動詞","形容詞","副詞","助詞","其他"];
+const SRS_INTERVALS = [1,2,4,7,14,30,60];
+
+const LC = {
+  N5:{ bg:"#FDF2F8", border:"#F9A8D4", text:"#9D174D", dot:"#EC4899" },
+  N4:{ bg:"#FFF7ED", border:"#FCD34D", text:"#92400E", dot:"#F59E0B" },
+  N3:{ bg:"#F0FDF4", border:"#86EFAC", text:"#166534", dot:"#22C55E" },
+  N2:{ bg:"#EFF6FF", border:"#93C5FD", text:"#1E3A8A", dot:"#3B82F6" },
+  N1:{ bg:"#F5F3FF", border:"#C4B5FD", text:"#4C1D95", dot:"#8B5CF6" },
+};
+
+const SAMPLE = [
+  { id:1, word:"桜", reading:"さくら", pos:"名詞", level:"N5", image:"",
+    examples:[
+      {ja:"春になると桜が咲きます。",zh:"一到春天，櫻花就會盛開。"},
+      {ja:"公園の桜はとてもきれいです。",zh:"公園的櫻花非常美麗。"},
+      {ja:"桜の花びらが風に舞っています。",zh:"櫻花花瓣在風中飛舞。"},
+    ]},
+  { id:2, word:"静か", reading:"しずか", pos:"形容詞", level:"N4", image:"",
+    examples:[
+      {ja:"この図書館はとても静かです。",zh:"這間圖書館非常安靜。"},
+      {ja:"夜の街は静かになります。",zh:"夜晚的街道變得安靜了。"},
+      {ja:"静かな場所で勉強したいです。",zh:"我想在安靜的地方讀書。"},
+    ]},
+  { id:3, word:"頑張る", reading:"がんばる", pos:"動詞", level:"N4", image:"",
+    examples:[
+      {ja:"試験のために毎日頑張っています。",zh:"為了考試每天都在努力。"},
+      {ja:"もう少し頑張ってみてください。",zh:"請再稍微努力看看。"},
+      {ja:"彼女はいつも全力で頑張ります。",zh:"她總是全力以赴地努力。"},
+    ]},
+  { id:4, word:"懐かしい", reading:"なつかしい", pos:"形容詞", level:"N2", image:"",
+    examples:[
+      {ja:"故郷の味が懐かしい。",zh:"我很懷念故鄉的味道。"},
+      {ja:"昔の写真を見て懐かしくなった。",zh:"看著以前的照片，變得很懷念。"},
+      {ja:"この歌を聴くと懐かしい気持ちになる。",zh:"聽到這首歌就會湧現懷念的感覺。"},
+    ]},
+  { id:5, word:"曖昧", reading:"あいまい", pos:"名詞", level:"N1", image:"",
+    examples:[
+      {ja:"彼の返事は曖昧だった。",zh:"他的回答很模糊。"},
+      {ja:"曖昧な表現は誤解を生む。",zh:"模糊的表達會產生誤解。"},
+      {ja:"態度が曖昧で困っています。",zh:"態度曖昧不清，令人困擾。"},
+    ]},
+];
+
+const EMPTY_FORM = {
+  word:"", reading:"", pos:"名詞", level:"N5", image:"",
+  examples:[{ja:"",zh:""},{ja:"",zh:""},{ja:"",zh:""}],
+};
+
+// ── SRS helpers ──────────────────────────────────────────────────
+function srsStatus(w) {
+  if (!w.srs) return "new";
+  const now = Date.now();
+  if (w.srs.stage >= SRS_INTERVALS.length-1 && now < w.srs.nextReview) return "mastered";
+  if (now >= w.srs.nextReview) return "due";
+  const d = Math.ceil((w.srs.nextReview - now)/86400000);
+  return d <= 1 ? "soon" : "scheduled";
+}
+
+function srsBadge(w, dark) {
+  const s = srsStatus(w);
+  const m = {
+    new:      {label:"未學習", bg:dark?"#2A2A2A":"#F3F4F6", color:dark?"#888":"#6B7280"},
+    due:      {label:"需複習", bg:"#FEF2F2",                color:"#EF4444"},
+    soon:     {label:"明天到期",bg:"#FFF7ED",               color:"#F59E0B"},
+    scheduled:{label:"複習中", bg:dark?"#1A2A1A":"#F0FDF4", color:"#22C55E"},
+    mastered: {label:"已熟悉", bg:dark?"#1A1A2E":"#EFF6FF", color:"#3B82F6"},
+  };
+  return m[s] || m.new;
+}
+
+function calcSRS(stage, remembered) {
+  const next = remembered ? Math.min(stage+1, SRS_INTERVALS.length-1) : Math.max(0, stage-1);
+  return { stage:next, nextReview:Date.now()+SRS_INTERVALS[next]*86400000 };
+}
+
+// ── Icons ────────────────────────────────────────────────────────
+function PetalIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <ellipse cx="10" cy="6" rx="3" ry="5" fill="#F9A8D4" transform="rotate(0 10 10)" opacity="0.85"/>
+      <ellipse cx="10" cy="6" rx="3" ry="5" fill="#F9A8D4" transform="rotate(72 10 10)" opacity="0.75"/>
+      <ellipse cx="10" cy="6" rx="3" ry="5" fill="#FBCFE8" transform="rotate(144 10 10)" opacity="0.7"/>
+      <ellipse cx="10" cy="6" rx="3" ry="5" fill="#FBCFE8" transform="rotate(216 10 10)" opacity="0.75"/>
+      <ellipse cx="10" cy="6" rx="3" ry="5" fill="#F9A8D4" transform="rotate(288 10 10)" opacity="0.8"/>
+      <circle cx="10" cy="10" r="2.2" fill="#FDE68A"/>
+    </svg>
+  );
+}
+
+// ── Main App ─────────────────────────────────────────────────────
+export default function App() {
+  const [words,        setWords]        = useState(SAMPLE);
+  const [tab,          setTab]          = useState("all");
+  const [filter,       setFilter]       = useState("全部");
+  const [showForm,     setShowForm]     = useState(false);
+  const [form,         setForm]         = useState(EMPTY_FORM);
+  const [errors,       setErrors]       = useState({});
+  const [flipped,      setFlipped]      = useState({});
+  const [delConfirm,   setDelConfirm]   = useState(null);
+  const [toast,        setToast]        = useState(null);
+  const [speaking,     setSpeaking]     = useState(null);
+  const [dark,         setDark]         = useState(false);
+  const [showQA,       setShowQA]       = useState(false);
+  const [driveStatus,  setDriveStatus]  = useState("idle");
+  const [reviewIdx,    setReviewIdx]    = useState(0);
+  const [reviewFlip,   setReviewFlip]   = useState(false);
+  const nextId = useRef(100);
+
+  // ── Theme ──────────────────────────────────────────────────────
+  const T = dark ? {
+    bg:"#0F0F0F", surface:"#1A1A1A", border:"#2E2E2E",
+    text:"#F5F5F5", textSub:"#A0A0A0", textMuted:"#555",
+    headerBg:"rgba(15,15,15,.92)", modalBg:"#1A1A1A",
+  } : {
+    bg:"linear-gradient(135deg,#FDF2F8 0%,#EFF6FF 50%,#F0FDF4 100%)",
+    surface:"rgba(255,255,255,.97)", border:"#F9A8D4",
+    text:"#1F2937", textSub:"#6B7280", textMuted:"#D1D5DB",
+    headerBg:"rgba(255,255,255,.75)", modalBg:"#fff",
+  };
+
+  // ── Helpers ────────────────────────────────────────────────────
+  const showToast = (msg) => { setToast(msg); setTimeout(()=>setToast(null),2400); };
+
+  function speak(word, reading, id) {
+    if (!window.speechSynthesis) { showToast("⚠ 不支援語音"); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(reading||word);
+    u.lang="ja-JP"; u.rate=0.85; u.pitch=1.05;
+    const v = window.speechSynthesis.getVoices().find(x=>x.lang.startsWith("ja"));
+    if (v) u.voice=v;
+    u.onstart=()=>setSpeaking(id); u.onend=()=>setSpeaking(null); u.onerror=()=>setSpeaking(null);
+    window.speechSynthesis.speak(u);
+  }
+
+  function speakText(text) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang="ja-JP"; u.rate=0.85; u.pitch=1.05;
+    const v = window.speechSynthesis.getVoices().find(x=>x.lang.startsWith("ja"));
+    if (v) u.voice=v;
+    window.speechSynthesis.speak(u);
+  }
+
+  const filtered = filter==="全部" ? words : words.filter(w=>w.level===filter);
+  const dueWords = words.filter(w=>{ const s=srsStatus(w); return s==="due"||s==="new"; });
+
+  // ── CRUD ───────────────────────────────────────────────────────
+  function validate() {
+    const e={};
+    if (!form.word.trim()) e.word="請輸入單字";
+    if (!form.reading.trim()) e.reading="請輸入讀音";
+    if (!form.examples[0].ja.trim()) e.ex0ja="請輸入第一句例句";
+    if (!form.examples[0].zh.trim()) e.ex0zh="請輸入第一句翻譯";
+    setErrors(e);
+    return Object.keys(e).length===0;
+  }
+
+  function handleAdd() {
+    if (!validate()) return;
+    const filled = form.examples.filter(e=>e.ja.trim());
+    setWords(p=>[{...form, id:nextId.current++, examples:filled},...p]);
+    setForm(EMPTY_FORM); setShowForm(false); setErrors({});
+    showToast("✿ 單字新增成功！");
+  }
+
+  function handleDelete(id) {
+    setWords(p=>p.filter(w=>w.id!==id));
+    setDelConfirm(null); showToast("已刪除單字");
+  }
+
+  function updateEx(idx, field, val) {
+    setForm(f=>({...f, examples:f.examples.map((e,i)=>i===idx?{...e,[field]:val}:e)}));
+  }
+
+  // ── SRS ────────────────────────────────────────────────────────
+  function handleReviewAnswer(wordId, remembered) {
+    setWords(p=>p.map(w=>{
+      if (w.id!==wordId) return w;
+      const cur = w.srs?w.srs.stage:0;
+      const {stage,nextReview} = calcSRS(cur, remembered);
+      return {...w, srs:{stage, nextReview, lastReview:Date.now()}};
+    }));
+    setReviewFlip(false);
+    setReviewIdx(i=>i+1);
+    showToast(remembered?"✓ 記得！繼續加油 🎉":"✗ 已重設，下次再試 💪");
+  }
+
+  // ── Drive ──────────────────────────────────────────────────────
+  async function callDrive(prompt) {
+    const r = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514", max_tokens:1000,
+        messages:[{role:"user",content:prompt}],
+        mcp_servers:[{type:"url",url:"https://drivemcp.googleapis.com/mcp/v1",name:"gdrive"}],
+      }),
+    });
+    if (!r.ok) throw new Error("api");
+    return r.json();
+  }
+
+  async function handleBackup() {
+    setDriveStatus("saving");
+    try {
+      const payload = JSON.stringify({version:1,savedAt:new Date().toISOString(),words},null,2);
+      await callDrive(`Create a file named "joe_tangocho_backup.json" in Google Drive with this JSON:\n\n${payload}`);
+      showToast("☁ 已備份到 Google Drive！");
+    } catch { showToast("⚠ 備份失敗"); }
+    finally { setTimeout(()=>setDriveStatus("idle"),2500); }
+  }
+
+  async function handleRestore() {
+    setDriveStatus("restoring");
+    try {
+      const data = await callDrive('Search Google Drive for "joe_tangocho_backup.json". Return its full JSON content only, or exactly: NOT_FOUND');
+      const raw = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
+      if (raw.includes("NOT_FOUND")) { showToast("⚠ 找不到備份檔案"); return; }
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error();
+      const parsed = JSON.parse(m[0]);
+      if (parsed.words&&Array.isArray(parsed.words)) {
+        setWords(parsed.words);
+        showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
+      } else throw new Error();
+    } catch { showToast("⚠ 還原失敗"); }
+    finally { setTimeout(()=>setDriveStatus("idle"),2500); }
+  }
+
+  // ── Render ─────────────────────────────────────────────────────
+  const CSS = `
+    @keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.35);opacity:1}}
+    .fc{perspective:1000px;cursor:pointer;}
+    .fi{position:relative;width:100%;transition:transform .55s cubic-bezier(.45,.05,.55,.95);transform-style:preserve-3d;}
+    .fi.flipped{transform:rotateY(180deg);}
+    .ff{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;overflow:hidden;box-sizing:border-box;}
+    .fb{transform:rotateY(180deg);}
+    .fc:hover .fi:not(.flipped){transform:rotateY(8deg);}
+    .fc:hover .fi.flipped{transform:rotateY(172deg);}
+    .db{opacity:0;transition:opacity .2s;}
+    .fc:hover .db{opacity:1;}
+    .es::-webkit-scrollbar{width:3px;}
+    .es::-webkit-scrollbar-thumb{background:rgba(128,128,128,.3);border-radius:3px;}
+  `;
+
+  return (
+    <div style={{fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",minHeight:"100vh",background:T.bg,padding:"0 0 60px",transition:"background .3s"}}>
+      <style>{CSS}</style>
+
+      {/* Toast */}
+      {toast && (
+        <div style={{position:"fixed",top:24,left:"50%",transform:"translateX(-50%)",background:T.modalBg,border:"1px solid #F9A8D4",borderRadius:24,padding:"10px 24px",fontSize:14,color:"#9D174D",boxShadow:"0 4px 24px rgba(236,72,153,.15)",zIndex:999,fontFamily:"sans-serif",whiteSpace:"nowrap"}}>
+          {toast}
+        </div>
+      )}
+
+      {/* QA Modal */}
+      {showQA && (
+        <div onClick={()=>setShowQA(false)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,.55)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+          <div onClick={e=>e.stopPropagation()} style={{background:T.modalBg,borderRadius:24,width:"100%",maxWidth:520,maxHeight:"80vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,.3)",fontFamily:"sans-serif"}}>
+            <div style={{position:"sticky",top:0,background:dark?"#242424":"linear-gradient(135deg,#FDF2F8,#F5F3FF)",padding:"18px 20px 14px",borderBottom:`1px solid ${dark?"#333":"#F3E8FF"}`,display:"flex",alignItems:"center",justifyContent:"space-between",borderRadius:"24px 24px 0 0"}}>
+              <div>
+                <h2 style={{fontSize:16,fontWeight:700,color:dark?"#C4B5FD":"#4C1D95",margin:0}}>❓ 使用說明 Q&A</h2>
+                <p style={{fontSize:11,color:"#A78BFA",margin:"3px 0 0"}}>Joeの日本語単語帳 操作指南</p>
+              </div>
+              <button onClick={()=>setShowQA(false)} style={{background:"none",border:"none",fontSize:20,cursor:"pointer",color:T.textSub}}>✕</button>
+            </div>
+            <div style={{padding:"18px 20px 28px",display:"flex",flexDirection:"column",gap:14}}>
+              {[
+                {cat:"基本操作",color:"#EC4899",bg:dark?"#2A1A1E":"#FDF2F8",border:dark?"#4A2A3A":"#F9A8D4",items:[
+                  {q:"如何新增單字？",a:"點擊右上角「+ 新增單字」，填寫單字、讀音（必填）、詞性、等級及例句，按「儲存單字」完成。"},
+                  {q:"如何查看例句？",a:"點擊卡片翻面，背面顯示例句與中文翻譯。再次點擊翻回正面。"},
+                  {q:"如何刪除單字？",a:"滑鼠移到卡片右上角出現「✕」，點擊確認刪除。"},
+                ]},
+                {cat:"語音朗讀",color:"#F59E0B",bg:dark?"#2A1E0A":"#FFF7ED",border:dark?"#4A3A1A":"#FCD34D",items:[
+                  {q:"如何朗讀單字？",a:"點擊卡片正面單字旁的「🔊」圖示即可朗讀假名讀音。"},
+                  {q:"如何朗讀例句？",a:"翻到卡片背面，每句例句右側有「🔊」按鈕。"},
+                ]},
+                {cat:"🔔 遺忘曲線複習",color:"#EC4899",bg:dark?"#2A1A1E":"#FDF2F8",border:dark?"#4A2A3A":"#F9A8D4",items:[
+                  {q:"遺忘曲線是什麼？",a:"基於 Ebbinghaus 遺忘曲線，系統自動安排複習時間：1→2→4→7→14→30→60 天遞增，答對升級、答錯降級。"},
+                  {q:"如何使用今日複習？",a:"點擊上方「🔔 今日複習」分頁，看到單字後點「翻面看答案」，再按「✓ 記得」或「✗ 忘了」給予回饋。"},
+                  {q:"卡片上的狀態標籤是什麼意思？",a:"未學習＝從未複習；需複習＝已到期；明天到期＝明天需複習；複習中＝已安排未來日期；已熟悉＝通過最高等級。"},
+                ]},
+                {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
+                  {q:"如何備份？",a:"點 Header「☁ 備份」，資料自動存到 Google Drive 的 joe_tangocho_backup.json。"},
+                  {q:"如何換手機同步？",a:"舊機按「☁ 備份」→ 新機連接同一 Google 帳號 → 按「↓ 還原」。"},
+                ]},
+              ].map(sec=>(
+                <div key={sec.cat}>
+                  <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+                    <div style={{width:3,height:16,background:sec.color,borderRadius:2}}/>
+                    <span style={{fontSize:13,fontWeight:700,color:sec.color}}>{sec.cat}</span>
+                  </div>
+                  <div style={{display:"flex",flexDirection:"column",gap:7}}>
+                    {sec.items.map((item,i)=>(
+                      <QAItem key={i} q={item.q} a={item.a} color={sec.color} bg={sec.bg} border={sec.border} dark={dark}/>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Header */}
+      <header style={{background:T.headerBg,backdropFilter:"blur(12px)",borderBottom:`1px solid ${dark?"#2E2E2E":"rgba(249,168,212,.3)"}`,padding:"14px 0",position:"sticky",top:0,zIndex:10,transition:"background .3s"}}>
+        <div style={{maxWidth:900,margin:"0 auto",padding:"0 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <PetalIcon/>
+            <div>
+              <h1 style={{fontSize:18,fontWeight:700,color:dark?"#F9A8D4":"#831843",margin:0,letterSpacing:2}}>Joeの日本語単語帳</h1>
+              <p style={{fontSize:10,color:"#F472B6",margin:0,fontFamily:"sans-serif"}}>JLPT 單字練習</p>
+            </div>
+          </div>
+          <div style={{display:"flex",gap:6,alignItems:"center",flexShrink:0,flexWrap:"wrap"}}>
+            <button onClick={()=>setDark(d=>!d)}
+              style={{background:dark?"#2E2E2E":"#F3F4F6",border:`1px solid ${dark?"#444":"#E5E7EB"}`,borderRadius:18,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#F5F5F5":"#374151",fontFamily:"sans-serif"}}>
+              {dark?"☀ 亮色":"🌙 暗色"}
+            </button>
+            <button onClick={handleBackup} disabled={driveStatus!=="idle"}
+              style={{background:dark?"#1E3A5F":"#fff",border:"1px solid #93C5FD",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#93C5FD":"#1E3A8A",fontFamily:"sans-serif",opacity:driveStatus==="saving"?.6:1}}>
+              ☁ {driveStatus==="saving"?"備份中…":"備份"}
+            </button>
+            <button onClick={handleRestore} disabled={driveStatus!=="idle"}
+              style={{background:dark?"#14532D":"#fff",border:"1px solid #86EFAC",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#86EFAC":"#166534",fontFamily:"sans-serif",opacity:driveStatus==="restoring"?.6:1}}>
+              ↓ {driveStatus==="restoring"?"還原中…":"還原"}
+            </button>
+            <button onClick={()=>setShowQA(true)}
+              style={{background:dark?"#2E2E2E":"#fff",border:"1px solid #C4B5FD",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#C4B5FD":"#4C1D95",fontFamily:"sans-serif"}}>
+              ？ 說明
+            </button>
+            <button onClick={()=>{setShowForm(s=>!s);setErrors({});setForm(EMPTY_FORM);}}
+              style={{background:showForm?dark?"#3D1F2E":"#FCE7F3":"#EC4899",color:showForm?dark?"#F9A8D4":"#9D174D":"#fff",border:showForm?"1px solid #F9A8D4":"none",borderRadius:16,padding:"7px 14px",fontSize:12,cursor:"pointer",fontFamily:"sans-serif",fontWeight:600}}>
+              {showForm?"✕ 取消":"+ 新增"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div style={{maxWidth:900,margin:"0 auto",padding:"0 16px"}}>
+
+        {/* Add Form */}
+        {showForm && (
+          <div style={{background:T.surface,border:`1px solid ${dark?"#3A3A3A":"#F9A8D4"}`,borderRadius:20,padding:"24px",marginTop:20,boxShadow:`0 8px 32px rgba(0,0,0,${dark?.2:.07})`}}>
+            <h2 style={{fontSize:15,color:dark?"#F9A8D4":"#831843",fontWeight:700,margin:"0 0 18px",letterSpacing:1}}>✿ 新增單字</h2>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:16}}>
+              <Field label="單字 *" error={errors.word} dark={dark}>
+                <input value={form.word} onChange={e=>setForm(f=>({...f,word:e.target.value}))} placeholder="例：桜" style={IS(errors.word,dark)}/>
+              </Field>
+              <Field label="讀音 *" error={errors.reading} dark={dark}>
+                <input value={form.reading} onChange={e=>setForm(f=>({...f,reading:e.target.value}))} placeholder="例：さくら" style={IS(errors.reading,dark)}/>
+              </Field>
+              <Field label="詞性" dark={dark}>
+                <select value={form.pos} onChange={e=>setForm(f=>({...f,pos:e.target.value}))} style={IS(false,dark)}>
+                  {POS_LIST.map(p=><option key={p}>{p}</option>)}
+                </select>
+              </Field>
+              <Field label="JLPT 等級" dark={dark}>
+                <select value={form.level} onChange={e=>setForm(f=>({...f,level:e.target.value}))} style={IS(false,dark)}>
+                  {["N5","N4","N3","N2","N1"].map(l=><option key={l}>{l}</option>)}
+                </select>
+              </Field>
+            </div>
+            <div style={{borderTop:`1px solid ${dark?"#2E2E2E":"#FDF2F8"}`,paddingTop:14}}>
+              <p style={{fontSize:11,color:T.textSub,fontFamily:"sans-serif",margin:"0 0 12px"}}>例句（第一句必填）</p>
+              {form.examples.map((ex,i)=>(
+                <div key={i} style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
+                  <Field label={`例句 ${i+1}${i===0?" *":""}`} error={i===0?errors.ex0ja:null} dark={dark}>
+                    <input value={ex.ja} onChange={e=>updateEx(i,"ja",e.target.value)} placeholder={i===0?"例：春になると桜が咲きます。":"（選填）"} style={IS(i===0&&errors.ex0ja,dark)}/>
+                  </Field>
+                  <Field label={`翻譯 ${i+1}${i===0?" *":""}`} error={i===0?errors.ex0zh:null} dark={dark}>
+                    <input value={ex.zh} onChange={e=>updateEx(i,"zh",e.target.value)} placeholder={i===0?"例：一到春天，櫻花就會盛開。":"（選填）"} style={IS(i===0&&errors.ex0zh,dark)}/>
+                  </Field>
+                </div>
+              ))}
+            </div>
+            {/* Image upload */}
+            <div style={{borderTop:`1px solid ${dark?"#2E2E2E":"#FDF2F8"}`,paddingTop:14,marginTop:4}}>
+              <p style={{fontSize:11,color:T.textSub,fontFamily:"sans-serif",margin:"0 0 10px"}}>圖片（選填）</p>
+              {form.image ? (
+                <div style={{position:"relative",display:"inline-block",width:"100%"}}>
+                  <img src={form.image} alt="preview" style={{width:"100%",maxHeight:150,objectFit:"cover",borderRadius:12,border:"1px solid #F9A8D4"}}/>
+                  <button onClick={()=>setForm(f=>({...f,image:""}))} style={{position:"absolute",top:6,right:6,background:"rgba(0,0,0,.6)",border:"none",borderRadius:"50%",width:24,height:24,color:"#fff",fontSize:13,cursor:"pointer"}}>✕</button>
+                </div>
+              ) : (
+                <label style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,border:`1.5px dashed ${dark?"#555":"#F9A8D4"}`,borderRadius:12,padding:"18px",cursor:"pointer",background:dark?"#242424":"#FDF2F8"}}>
+                  <span style={{fontSize:26}}>🖼</span>
+                  <span style={{fontSize:12,color:"#EC4899",fontFamily:"sans-serif"}}>點擊上傳圖片</span>
+                  <span style={{fontSize:11,color:T.textMuted,fontFamily:"sans-serif"}}>JPG / PNG / WEBP</span>
+                  <input type="file" accept="image/*" style={{display:"none"}} onChange={e=>{
+                    const file=e.target.files?.[0]; if (!file) return;
+                    const r=new FileReader();
+                    r.onload=ev=>setForm(f=>({...f,image:ev.target.result}));
+                    r.readAsDataURL(file); e.target.value="";
+                  }}/>
+                </label>
+              )}
+            </div>
+            <div style={{display:"flex",gap:8,justifyContent:"flex-end",marginTop:16}}>
+              <button onClick={()=>{setShowForm(false);setErrors({});}} style={{background:"none",border:`1px solid ${dark?"#3A3A3A":"#E5E7EB"}`,borderRadius:12,padding:"8px 18px",fontSize:13,cursor:"pointer",color:T.textSub,fontFamily:"sans-serif"}}>取消</button>
+              <button onClick={handleAdd} style={{background:"#EC4899",color:"#fff",border:"none",borderRadius:12,padding:"8px 22px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif",fontWeight:600}}>儲存 ✿</button>
+            </div>
+          </div>
+        )}
+
+        {/* Tab bar */}
+        <div style={{display:"flex",gap:0,marginTop:20,borderRadius:16,overflow:"hidden",border:`1px solid ${dark?"#2E2E2E":"#F9A8D4"}`,width:"fit-content"}}>
+          {[["all","📚 單字本"],["review","🔔 今日複習"+(dueWords.length>0?` (${dueWords.length})`:"")]].map(([key,label])=>(
+            <button key={key} onClick={()=>{setTab(key);setReviewIdx(0);setReviewFlip(false);}}
+              style={{padding:"8px 18px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif",fontWeight:tab===key?700:400,border:"none",transition:"all .2s",
+                background:tab===key?"#EC4899":dark?"#1A1A1A":"#fff",
+                color:tab===key?"#fff":dark?"#888":"#9CA3AF"}}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Review Tab */}
+        {tab==="review" && (
+          <ReviewPanel
+            dueWords={dueWords} reviewIdx={reviewIdx} setReviewIdx={setReviewIdx}
+            reviewFlip={reviewFlip} setReviewFlip={setReviewFlip}
+            onAnswer={handleReviewAnswer} dark={dark} T={T}
+          />
+        )}
+
+        {/* All Words Tab */}
+        {tab==="all" && (
+          <div>
+            {/* Filter */}
+            <div style={{marginTop:18,display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
+              <span style={{fontSize:11,color:T.textSub,fontFamily:"sans-serif"}}>篩選：</span>
+              {JLPT_LEVELS.map(lv=>{
+                const act=filter===lv;
+                const c=lv==="全部"?null:LC[lv];
+                return (
+                  <button key={lv} onClick={()=>setFilter(lv)} style={{
+                    padding:"5px 14px",borderRadius:18,fontSize:12,cursor:"pointer",fontFamily:"sans-serif",
+                    fontWeight:act?700:400,transition:"all .15s",
+                    background:act?(c?c.bg:dark?"#2E2E2E":"#F9FAFB"):dark?"rgba(255,255,255,.06)":"rgba(255,255,255,.6)",
+                    border:act?`1.5px solid ${c?c.border:dark?"#555":"#D1D5DB"}`:`1px solid ${dark?"rgba(255,255,255,.1)":"rgba(0,0,0,.08)"}`,
+                    color:act?(c?c.text:dark?"#F5F5F5":"#374151"):dark?"#888":"#6B7280",
+                  }}>{lv}</button>
+                );
+              })}
+              <span style={{marginLeft:"auto",fontSize:11,color:T.textSub,fontFamily:"sans-serif"}}>{filtered.length} 個單字</span>
+            </div>
+
+            {/* Cards */}
+            {filtered.length===0 ? (
+              <div style={{textAlign:"center",padding:"60px 0"}}>
+                <div style={{fontSize:36,marginBottom:12}}>✿</div>
+                <p style={{color:T.textSub,fontFamily:"sans-serif",fontSize:14}}>此等級尚無單字，快去新增吧！</p>
+              </div>
+            ) : (
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(210px,1fr))",gap:16,marginTop:16}}>
+                {filtered.map(word=>{
+                  const c=LC[word.level];
+                  const isFlipped=flipped[word.id];
+                  const badge=srsBadge(word,dark);
+                  const cardH=word.image?420:380;
+                  return (
+                    <div key={word.id} className="fc" onClick={()=>setFlipped(p=>({...p,[word.id]:!p[word.id]}))}
+                      style={{position:"relative",height:cardH}}>
+                      <div className={`fi${isFlipped?" flipped":""}`} style={{height:cardH}}>
+
+                        {/* FRONT */}
+                        <div className="ff" style={{background:dark?"#1A1A1A":"#fff",border:`1px solid ${dark?"#2E2E2E":c.border}`,boxShadow:`0 4px 20px rgba(0,0,0,${dark?.2:.06})`}}>
+                          <div style={{height:4,background:`linear-gradient(90deg,${c.dot},${c.border})`}}/>
+                          <div style={{padding:"14px 16px",display:"flex",flexDirection:"column",height:"calc(100% - 4px)",boxSizing:"border-box"}}>
+                            <div style={{display:"flex",gap:5,marginBottom:10,flexWrap:"wrap"}}>
+                              <span style={{background:c.bg,color:c.text,border:`1px solid ${c.border}`,borderRadius:7,padding:"2px 9px",fontSize:10,fontFamily:"sans-serif",fontWeight:700}}>{word.level}</span>
+                              <span style={{background:dark?"#2A2A2A":"#F9FAFB",color:dark?"#888":"#6B7280",border:`1px solid ${dark?"#3A3A3A":"#E5E7EB"}`,borderRadius:7,padding:"2px 9px",fontSize:10,fontFamily:"sans-serif"}}>{word.pos}</span>
+                              <span style={{background:badge.bg,color:badge.color,borderRadius:7,padding:"2px 9px",fontSize:10,fontFamily:"sans-serif",fontWeight:600}}>{badge.label}</span>
+                              <button className="db" onClick={e=>{e.stopPropagation();setDelConfirm(word.id);}}
+                                style={{marginLeft:"auto",background:"none",border:"none",cursor:"pointer",color:"#FCA5A5",fontSize:13,padding:"0 2px",lineHeight:1}}>✕</button>
+                            </div>
+                            <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:10}}>
+                              <span style={{fontSize:56,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,textAlign:"center"}}>{word.word}</span>
+                              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                                <span style={{fontSize:17,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:2}}>{word.reading}</span>
+                                <span onClick={e=>{e.stopPropagation();speak(word.word,word.reading,word.id);}}
+                                  style={{fontSize:15,cursor:"pointer",display:"inline-block",
+                                    animation:speaking===word.id?"pulse .6s ease-in-out infinite alternate":"none",
+                                    color:speaking===word.id?c.dot:dark?"#444":"#D1D5DB"}}>🔊</span>
+                              </div>
+                            </div>
+                            <div style={{display:"flex",justifyContent:"space-between",marginTop:8}}>
+                              <span style={{fontSize:10,color:T.textMuted,fontFamily:"sans-serif"}}>{word.examples.length} 句例文{word.image?" · 🖼":""}</span>
+                              <span style={{fontSize:10,color:T.textMuted,fontFamily:"sans-serif"}}>點擊翻面 →</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* BACK */}
+                        <div className="ff fb" style={{background:dark?"#242424":c.bg,border:`1px solid ${dark?"#333":c.border}`,boxShadow:`0 4px 20px rgba(0,0,0,${dark?.2:.06})`}}>
+                          <div style={{height:4,background:`linear-gradient(90deg,${c.border},${c.dot})`}}/>
+                          <div style={{padding:"12px 14px",display:"flex",flexDirection:"column",height:"calc(100% - 4px)",boxSizing:"border-box"}}>
+                            <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:8,flexShrink:0}}>
+                              <div style={{display:"flex",alignItems:"baseline",gap:7}}>
+                                <span style={{fontSize:17,fontWeight:700,color:c.text}}>{word.word}</span>
+                                <span style={{fontSize:12,color:c.text,fontFamily:"sans-serif",opacity:.7,letterSpacing:1}}>{word.reading}</span>
+                              </div>
+                              <span style={{fontSize:9,color:c.text,opacity:.5,background:"rgba(255,255,255,.5)",borderRadius:5,padding:"1px 7px",fontFamily:"sans-serif"}}>例 文</span>
+                            </div>
+                            {word.image && (
+                              <div style={{flexShrink:0,marginBottom:7}}>
+                                <img src={word.image} alt={word.word} style={{width:"100%",height:120,objectFit:"cover",borderRadius:10,border:`1px solid ${dark?"#333":c.border}`}}/>
+                              </div>
+                            )}
+                            <div className="es" style={{flex:1,overflowY:"auto",display:"flex",flexDirection:"column",gap:6}}>
+                              {word.examples.map((ex,i)=>(
+                                <div key={i} style={{background:dark?"rgba(255,255,255,.07)":"rgba(255,255,255,.72)",borderRadius:9,padding:"7px 10px",borderLeft:`3px solid ${c.dot}`,flexShrink:0}}>
+                                  <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:5}}>
+                                    <p style={{fontSize:12,color:dark?"#E5E5E5":"#1F2937",margin:"0 0 2px",lineHeight:1.6,flex:1}}>
+                                      <span style={{fontSize:9,color:c.dot,fontWeight:700,marginRight:4,fontFamily:"sans-serif"}}>#{i+1}</span>{ex.ja}
+                                    </p>
+                                    <button onClick={e=>{e.stopPropagation();speakText(ex.ja);}}
+                                      style={{flexShrink:0,background:c.bg,border:`1px solid ${c.border}`,borderRadius:6,padding:"1px 6px",fontSize:11,cursor:"pointer",color:c.text,lineHeight:1.5}}>🔊</button>
+                                  </div>
+                                  <p style={{fontSize:11,color:dark?"#888":"#6B7280",margin:0,lineHeight:1.5,fontFamily:"sans-serif",paddingLeft:14}}>{ex.zh}</p>
+                                </div>
+                              ))}
+                            </div>
+                            <div style={{textAlign:"right",fontSize:9,color:c.text,opacity:.4,marginTop:5,flexShrink:0,fontFamily:"sans-serif"}}>← 點擊翻回</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {delConfirm===word.id && (
+                        <div onClick={e=>e.stopPropagation()} style={{position:"absolute",inset:0,background:dark?"rgba(15,15,15,.97)":"rgba(255,255,255,.97)",borderRadius:20,border:"1px solid #FCA5A5",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:12,zIndex:5}}>
+                          <p style={{fontSize:14,color:"#EF4444",fontFamily:"sans-serif",margin:0}}>確定刪除「{word.word}」？</p>
+                          <div style={{display:"flex",gap:8}}>
+                            <button onClick={()=>handleDelete(word.id)} style={{background:"#EF4444",color:"#fff",border:"none",borderRadius:10,padding:"8px 18px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif"}}>刪除</button>
+                            <button onClick={()=>setDelConfirm(null)} style={{background:"none",border:`1px solid ${dark?"#444":"#E5E7EB"}`,borderRadius:10,padding:"8px 18px",fontSize:13,cursor:"pointer",color:T.textSub,fontFamily:"sans-serif"}}>取消</button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        <p style={{textAlign:"center",fontSize:11,color:T.textMuted,fontFamily:"sans-serif",marginTop:40}}>
+          ✿ 點擊卡片翻面 · 🔊 朗讀 · 🔔 遺忘曲線複習 · ☁ 備份還原 ✿
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ── ReviewPanel ──────────────────────────────────────────────────
+function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewFlip, onAnswer, dark, T }) {
+  const done = dueWords.length===0 || reviewIdx>=dueWords.length;
+
+  if (done) return (
+    <div style={{textAlign:"center",padding:"60px 20px"}}>
+      <div style={{fontSize:52,marginBottom:16}}>🎉</div>
+      <h3 style={{color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",fontSize:18,margin:"0 0 8px"}}>今日複習完成！</h3>
+      <p style={{color:T.textSub,fontFamily:"sans-serif",fontSize:14,margin:"0 0 24px"}}>
+        {dueWords.length===0?"目前沒有需要複習的單字 ✿":`完成了 ${reviewIdx} 個單字的複習`}
+      </p>
+      <button onClick={()=>{setReviewIdx(0);setReviewFlip(false);}}
+        style={{background:"#EC4899",color:"#fff",border:"none",borderRadius:16,padding:"10px 28px",fontSize:14,cursor:"pointer",fontFamily:"sans-serif",fontWeight:600}}>
+        再複習一次
+      </button>
+    </div>
+  );
+
+  const word = dueWords[reviewIdx];
+  const c = LC[word.level];
+  const badge = srsBadge(word, dark);
+  const stage = word.srs?.stage ?? 0;
+
+  return (
+    <div style={{maxWidth:400,margin:"24px auto 0"}}>
+      <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16,fontFamily:"sans-serif"}}>
+        <span style={{fontSize:12,color:T.textSub}}>{reviewIdx+1} / {dueWords.length}</span>
+        <div style={{flex:1,height:6,background:dark?"#2E2E2E":"#F3F4F6",borderRadius:3,overflow:"hidden"}}>
+          <div style={{width:`${(reviewIdx/dueWords.length)*100}%`,height:"100%",background:"#EC4899",borderRadius:3,transition:"width .4s"}}/>
+        </div>
+        <span style={{fontSize:11,color:T.textMuted}}>Lv.{stage+1}/{SRS_INTERVALS.length}</span>
+      </div>
+
+      <div onClick={()=>setReviewFlip(f=>!f)}
+        style={{background:dark?"#1A1A1A":"#fff",border:`1px solid ${dark?"#2E2E2E":c.border}`,borderRadius:24,overflow:"hidden",cursor:"pointer",boxShadow:`0 8px 32px rgba(0,0,0,${dark?.25:.1})`,minHeight:300,display:"flex",flexDirection:"column"}}>
+        <div style={{height:4,background:`linear-gradient(90deg,${c.dot},${c.border})`}}/>
+        <div style={{flex:1,padding:"24px",display:"flex",flexDirection:"column"}}>
+          {!reviewFlip ? (
+            <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:16}}>
+              <span style={{background:badge.bg,color:badge.color,borderRadius:10,padding:"3px 12px",fontSize:11,fontFamily:"sans-serif",fontWeight:600}}>{badge.label}</span>
+              <span style={{fontSize:68,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1}}>{word.word}</span>
+              <div style={{color:T.textMuted,fontSize:12,fontFamily:"sans-serif"}}>點擊翻面查看讀音與例句</div>
+            </div>
+          ) : (
+            <div style={{flex:1,display:"flex",flexDirection:"column",gap:12}}>
+              <div style={{textAlign:"center"}}>
+                <div style={{fontSize:44,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,marginBottom:6}}>{word.word}</div>
+                <div style={{fontSize:19,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:2}}>{word.reading}</div>
+                <div style={{fontSize:12,color:T.textSub,fontFamily:"sans-serif",marginTop:4}}>{word.pos} · {word.level}</div>
+              </div>
+              {word.image && <img src={word.image} alt="" style={{width:"100%",height:90,objectFit:"cover",borderRadius:10}}/>}
+              <div style={{display:"flex",flexDirection:"column",gap:7}}>
+                {word.examples.slice(0,2).map((ex,i)=>(
+                  <div key={i} style={{background:dark?"rgba(255,255,255,.06)":c.bg,borderRadius:9,padding:"8px 11px",borderLeft:`3px solid ${c.dot}`}}>
+                    <p style={{fontSize:13,color:dark?"#E5E5E5":"#1F2937",margin:"0 0 2px",lineHeight:1.6}}>{ex.ja}</p>
+                    <p style={{fontSize:11,color:T.textSub,margin:0,fontFamily:"sans-serif"}}>{ex.zh}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {reviewFlip ? (
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:14}}>
+          <button onClick={()=>onAnswer(word.id,false)}
+            style={{background:dark?"#2A1A1A":"#FEF2F2",border:"1.5px solid #FCA5A5",borderRadius:16,padding:"14px",fontSize:15,cursor:"pointer",color:"#EF4444",fontFamily:"sans-serif",fontWeight:700}}>
+            ✗ 忘了
+          </button>
+          <button onClick={()=>onAnswer(word.id,true)}
+            style={{background:dark?"#1A2A1A":"#F0FDF4",border:"1.5px solid #86EFAC",borderRadius:16,padding:"14px",fontSize:15,cursor:"pointer",color:"#16A34A",fontFamily:"sans-serif",fontWeight:700}}>
+            ✓ 記得
+          </button>
+        </div>
+      ) : (
+        <button onClick={()=>setReviewFlip(true)}
+          style={{width:"100%",marginTop:14,background:"#EC4899",color:"#fff",border:"none",borderRadius:16,padding:"14px",fontSize:14,cursor:"pointer",fontFamily:"sans-serif",fontWeight:600}}>
+          翻面看答案
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ── QAItem ───────────────────────────────────────────────────────
+function QAItem({ q, a, color, bg, border, dark }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{border:`1px solid ${border}`,borderRadius:11,overflow:"hidden"}}>
+      <button onClick={()=>setOpen(o=>!o)}
+        style={{width:"100%",background:open?bg:dark?"#1E1E1E":"#FAFAFA",border:"none",padding:"10px 13px",display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer",textAlign:"left",gap:8}}>
+        <span style={{fontSize:13,fontWeight:600,color:open?color:dark?"#D1D5DB":"#374151",lineHeight:1.4,fontFamily:"sans-serif",flex:1}}>Q. {q}</span>
+        <span style={{fontSize:11,color:open?color:dark?"#555":"#9CA3AF",flexShrink:0,transition:"transform .2s",display:"inline-block",transform:open?"rotate(180deg)":"rotate(0)"}}>▼</span>
+      </button>
+      {open && (
+        <div style={{background:bg,padding:"9px 13px 11px",borderTop:`1px solid ${border}`}}>
+          <p style={{fontSize:13,color:dark?"#E5E5E5":"#374151",margin:0,lineHeight:1.75,fontFamily:"sans-serif"}}>
+            <span style={{fontWeight:700,color,marginRight:5}}>A.</span>{a}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Field & inputStyle ───────────────────────────────────────────
+function Field({ label, error, children, style, dark }) {
+  return (
+    <div style={style}>
+      <label style={{display:"block",fontSize:11,color:error?"#EF4444":dark?"#888":"#6B7280",marginBottom:5,fontFamily:"sans-serif"}}>{label}</label>
+      {children}
+      {error && <p style={{fontSize:11,color:"#EF4444",margin:"3px 0 0",fontFamily:"sans-serif"}}>{error}</p>}
+    </div>
+  );
+}
+
+function IS(error, dark) {
+  return {
+    width:"100%",boxSizing:"border-box",padding:"8px 11px",borderRadius:9,
+    border:`1px solid ${error?"#FCA5A5":dark?"#3A3A3A":"#E5E7EB"}`,fontSize:14,
+    fontFamily:"'Noto Serif JP',serif",outline:"none",
+    background:dark?"#2A2A2A":"#FAFAFA",
+    color:dark?"#F5F5F5":"#1F2937",transition:"border .15s",
+  };
+}
