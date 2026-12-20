@@ -1,0 +1,228 @@
+{
+  "_說明": "每天一批。App 打開時會加入 date 不晚於今天的批次，已有的單字會跳過。",
+  "batches": [
+    {
+      "date": "2026-12-20",
+      "source": "Joe 的單字書 第4章 城鎮 p.80-82",
+      "level": "N2",
+      "words": [
+        {
+          "no": 385,
+          "word": "街",
+          "reading": "まち",
+          "meaning": "鎮上、街道",
+          "pos": "名",
+          "example": "週末は街に買い物に行きます。",
+          "exampleMeaning": "週末去鎮上買東西。"
+        },
+        {
+          "no": 386,
+          "word": "都市",
+          "reading": "とし",
+          "meaning": "城市、都市",
+          "pos": "名",
+          "example": "東京は世界でも有数の大都市だ。",
+          "exampleMeaning": "東京是世界上數一數二的大都市。"
+        },
+        {
+          "no": 387,
+          "word": "下町",
+          "reading": "したまち",
+          "meaning": "舊市區",
+          "pos": "名",
+          "example": "祖母は東京の下町で生まれ育った。",
+          "exampleMeaning": "奶奶在東京的舊市區出生長大。"
+        },
+        {
+          "no": 388,
+          "word": "土地",
+          "reading": "とち",
+          "meaning": "土地",
+          "pos": "名",
+          "example": "この辺りは土地の値段が高い。",
+          "exampleMeaning": "這一帶的地價很高。"
+        },
+        {
+          "no": 389,
+          "word": "活気",
+          "reading": "かっき",
+          "meaning": "活力",
+          "pos": "名",
+          "example": "朝の市場は活気にあふれている。",
+          "exampleMeaning": "早上的市場充滿活力。"
+        },
+        {
+          "no": 390,
+          "word": "人通り",
+          "reading": "ひとどおり",
+          "meaning": "人潮、往來行人",
+          "pos": "名",
+          "example": "夜になると、この道は人通りが少なくなる。",
+          "exampleMeaning": "到了晚上，這條路的行人就變少了。"
+        },
+        {
+          "no": 391,
+          "word": "絶える",
+          "reading": "たえる",
+          "meaning": "斷絕、消失",
+          "pos": "動",
+          "example": "駅前は一日中人の流れが絶えない。",
+          "exampleMeaning": "車站前整天人潮不斷。"
+        },
+        {
+          "no": 392,
+          "word": "坂",
+          "reading": "さか",
+          "meaning": "坡道",
+          "pos": "名",
+          "example": "家の前に急な坂がある。",
+          "exampleMeaning": "家門前有一條很陡的坡道。"
+        },
+        {
+          "no": 393,
+          "word": "辺り",
+          "reading": "あたり",
+          "meaning": "附近、一帶",
+          "pos": "名",
+          "example": "この辺りにコンビニはありますか。",
+          "exampleMeaning": "這附近有便利商店嗎？"
+        },
+        {
+          "no": 394,
+          "word": "付近",
+          "reading": "ふきん",
+          "meaning": "附近",
+          "pos": "名",
+          "example": "駅付近で事故があったそうだ。",
+          "exampleMeaning": "聽說車站附近發生了事故。"
+        },
+        {
+          "no": 395,
+          "word": "住宅",
+          "reading": "じゅうたく",
+          "meaning": "住宅",
+          "pos": "名",
+          "example": "ここは静かな住宅街です。",
+          "exampleMeaning": "這裡是安靜的住宅區。"
+        },
+        {
+          "no": 396,
+          "word": "地区",
+          "reading": "ちく",
+          "meaning": "地區",
+          "pos": "名",
+          "example": "この地区では毎年夏祭りが行われる。",
+          "exampleMeaning": "這個地區每年都會舉辦夏日祭典。"
+        },
+        {
+          "no": 397,
+          "word": "エリア",
+          "reading": "エリア",
+          "meaning": "區域",
+          "pos": "名",
+          "example": "このエリアでは無料Wi-Fiが使えます。",
+          "exampleMeaning": "這個區域可以使用免費 Wi-Fi。"
+        },
+        {
+          "no": 398,
+          "word": "中間",
+          "reading": "ちゅうかん",
+          "meaning": "中間",
+          "pos": "名",
+          "example": "二つの駅の中間で会いましょう。",
+          "exampleMeaning": "我們在兩個車站的中間碰面吧。"
+        },
+        {
+          "no": 399,
+          "word": "境",
+          "reading": "さかい",
+          "meaning": "交界、邊界",
+          "pos": "名",
+          "example": "この川が二つの市の境になっている。",
+          "exampleMeaning": "這條河是兩個城市的交界。"
+        },
+        {
+          "no": 400,
+          "word": "斜め",
+          "reading": "ななめ",
+          "meaning": "斜",
+          "pos": "名・ナ形",
+          "example": "郵便局は銀行の斜め向かいにあります。",
+          "exampleMeaning": "郵局在銀行的斜對面。"
+        },
+        {
+          "no": 401,
+          "word": "抽選",
+          "reading": "ちゅうせん",
+          "meaning": "抽獎、抽籤",
+          "pos": "名・する",
+          "example": "抽選でコンサートのチケットが当たった。",
+          "exampleMeaning": "抽籤抽中了演唱會的票。"
+        },
+        {
+          "no": 402,
+          "word": "避難",
+          "reading": "ひなん",
+          "meaning": "避難",
+          "pos": "名・する",
+          "example": "地震のときは近くの学校に避難してください。",
+          "exampleMeaning": "地震時請到附近的學校避難。"
+        },
+        {
+          "no": 403,
+          "word": "訓練",
+          "reading": "くんれん",
+          "meaning": "訓練",
+          "pos": "名・する",
+          "example": "年に二回、防災訓練がある。",
+          "exampleMeaning": "每年有兩次防災演練。"
+        },
+        {
+          "no": 404,
+          "word": "見回る",
+          "reading": "みまわる",
+          "meaning": "巡邏、巡視",
+          "pos": "動",
+          "example": "警備員が夜のビルを見回っている。",
+          "exampleMeaning": "警衛正在巡視夜間的大樓。"
+        },
+        {
+          "no": 405,
+          "word": "築く",
+          "reading": "きずく",
+          "meaning": "修築、建立",
+          "pos": "動",
+          "example": "信頼関係を築くには時間がかかる。",
+          "exampleMeaning": "建立信任關係需要時間。"
+        },
+        {
+          "no": 406,
+          "word": "見当",
+          "reading": "けんとう",
+          "meaning": "方向、估計",
+          "pos": "名",
+          "example": "駅がどっちか、まったく見当がつかない。",
+          "exampleMeaning": "完全搞不清楚車站在哪個方向。"
+        },
+        {
+          "no": 407,
+          "word": "落書き",
+          "reading": "らくがき",
+          "meaning": "塗鴉、亂畫",
+          "pos": "名・する",
+          "example": "壁に落書きをしてはいけません。",
+          "exampleMeaning": "不可以在牆上塗鴉。"
+        },
+        {
+          "no": 408,
+          "word": "強化",
+          "reading": "きょうか",
+          "meaning": "加強",
+          "pos": "名・する",
+          "example": "町は夜の防犯対策を強化した。",
+          "exampleMeaning": "鎮上加強了夜間的治安措施。"
+        }
+      ]
+    }
+  ]
+}

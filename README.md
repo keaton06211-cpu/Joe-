@@ -5,6 +5,7 @@
 - 支援離線使用（Service Worker 快取）
 - localStorage 自動儲存，不怕重整遺失
 - 匯出 / 匯入 JSON 備份，換手機也能同步
+- 每日單字：打開 App 自動加入 `public/daily-words.json` 裡當天的新單字
 
 ---
 
@@ -68,6 +69,17 @@ npm run build
 3. 右上角「新增」→ 主畫面出現圖示 ✓
 
 ---
+
+## 📅 每日單字
+
+`public/daily-words.json` 裡每天一個批次（`date` 為 YYYY-MM-DD）。App 每次打開或回到前景時會讀這個檔案，
+把日期不晚於今天的單字加進單字本：已經有的（同單字＋讀音）會跳過，刪掉的也不會再加回來，複習進度不受影響。
+
+```json
+{ "date": "2026-12-21", "level": "N2", "words": [
+  { "no": 409, "word": "…", "reading": "…", "meaning": "…", "pos": "名", "example": "…", "exampleMeaning": "…" }
+] }
+```
 
 ## 📁 專案結構
 
