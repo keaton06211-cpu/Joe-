@@ -492,6 +492,296 @@
           "exampleMeaning": "過年時全家人都到齊了。"
         }
       ]
+    },
+    {
+      "date": "2026-12-21",
+      "source": "Joe 的單字書 第4章 政府機關 p.84-87",
+      "level": "N2",
+      "words": [
+        {
+          "no": 409,
+          "word": "自治体",
+          "reading": "じちたい",
+          "accent": [
+            0
+          ],
+          "meaning": "自治團體、地方政府",
+          "pos": "名",
+          "example": "地震のあと、自治体が避難所を開いた。",
+          "exampleMeaning": "地震之後，地方政府開設了避難所。"
+        },
+        {
+          "no": 410,
+          "word": "知事",
+          "reading": "ちじ",
+          "accent": [
+            1
+          ],
+          "meaning": "都道府縣等地方政府的首長",
+          "pos": "名",
+          "example": "知事が記者会見で新しい計画を発表した。",
+          "exampleMeaning": "知事在記者會上發表了新計畫。"
+        },
+        {
+          "no": 411,
+          "word": "応える",
+          "reading": "こたえる",
+          "accent": [
+            3,
+            2
+          ],
+          "meaning": "回應",
+          "pos": "動",
+          "example": "ファンの声援に応えて、選手は手を振った。",
+          "exampleMeaning": "選手揮手回應粉絲的加油聲。"
+        },
+        {
+          "no": 412,
+          "word": "住民",
+          "reading": "じゅうみん",
+          "accent": [
+            0,
+            3
+          ],
+          "meaning": "居民",
+          "pos": "名",
+          "example": "このマンションの住民は月に一度集まる。",
+          "exampleMeaning": "這棟公寓的居民每個月聚會一次。"
+        },
+        {
+          "no": 413,
+          "word": "身分証明書",
+          "reading": "みぶんしょうめいしょ",
+          "accent": [
+            8,
+            0
+          ],
+          "meaning": "身分證",
+          "pos": "名",
+          "example": "銀行で口座を作るときは身分証明書が要る。",
+          "exampleMeaning": "在銀行開戶時需要身分證。"
+        },
+        {
+          "no": 414,
+          "word": "生年月日",
+          "reading": "せいねんがっぴ",
+          "accent": [
+            5
+          ],
+          "meaning": "出生年月日",
+          "pos": "名",
+          "example": "申込書に名前と生年月日を記入した。",
+          "exampleMeaning": "在申請書上填了姓名和出生年月日。"
+        },
+        {
+          "no": 415,
+          "word": "署名",
+          "reading": "しょめい",
+          "accent": [
+            0
+          ],
+          "meaning": "簽名",
+          "pos": "名・する",
+          "example": "契約書の最後に署名してください。",
+          "exampleMeaning": "請在合約最後簽名。"
+        },
+        {
+          "no": 416,
+          "word": "修正",
+          "reading": "しゅうせい",
+          "accent": [
+            0
+          ],
+          "meaning": "修正",
+          "pos": "名・する",
+          "example": "報告書の数字を一か所修正した。",
+          "exampleMeaning": "修正了報告書裡的一個數字。"
+        },
+        {
+          "no": 417,
+          "word": "年金",
+          "reading": "ねんきん",
+          "accent": [
+            0
+          ],
+          "meaning": "國民年金",
+          "pos": "名",
+          "example": "祖父は年金で生活している。",
+          "exampleMeaning": "爺爺靠年金過生活。"
+        },
+        {
+          "no": 418,
+          "word": "施設",
+          "reading": "しせつ",
+          "accent": [
+            1,
+            2
+          ],
+          "meaning": "設施",
+          "pos": "名",
+          "example": "この公園にはスポーツ施設がそろっている。",
+          "exampleMeaning": "這座公園的運動設施很齊全。"
+        },
+        {
+          "no": 419,
+          "word": "ロッカー",
+          "reading": "ロッカー",
+          "accent": [
+            1
+          ],
+          "meaning": "鎖櫃、置物櫃",
+          "pos": "名",
+          "example": "駅のロッカーに荷物を預けた。",
+          "exampleMeaning": "把行李寄放在車站的置物櫃。"
+        },
+        {
+          "no": 420,
+          "word": "建築",
+          "reading": "けんちく",
+          "accent": [
+            0
+          ],
+          "meaning": "建築",
+          "pos": "名・する",
+          "example": "この寺は三百年前に建築された。",
+          "exampleMeaning": "這座寺廟建於三百年前。"
+        },
+        {
+          "no": 421,
+          "word": "リニューアル",
+          "reading": "リニューアル",
+          "accent": [
+            2
+          ],
+          "meaning": "重新翻修、重新裝潢",
+          "pos": "名・する",
+          "example": "駅前のカフェが先月リニューアルオープンした。",
+          "exampleMeaning": "車站前的咖啡店上個月重新裝潢開幕了。"
+        },
+        {
+          "no": 422,
+          "word": "近づける",
+          "reading": "ちかづける",
+          "accent": [
+            4,
+            0
+          ],
+          "meaning": "使靠近",
+          "pos": "動",
+          "example": "スマホを機械に近づけると、自動で読み取る。",
+          "exampleMeaning": "把手機靠近機器，就會自動讀取。"
+        },
+        {
+          "no": 423,
+          "word": "福祉",
+          "reading": "ふくし",
+          "accent": [
+            2,
+            0
+          ],
+          "meaning": "社會福利",
+          "pos": "名",
+          "example": "大学で社会福祉を勉強している。",
+          "exampleMeaning": "我在大學念社會福利。"
+        },
+        {
+          "no": 424,
+          "word": "年度",
+          "reading": "ねんど",
+          "accent": [
+            1
+          ],
+          "meaning": "年度",
+          "pos": "名",
+          "example": "日本の学校は四月に新しい年度が始まる。",
+          "exampleMeaning": "日本的學校在四月開始新的年度。"
+        },
+        {
+          "no": 425,
+          "word": "交替",
+          "reading": "こうたい",
+          "accent": [
+            0
+          ],
+          "meaning": "輪流、替換（也寫作交代）",
+          "pos": "名・する",
+          "example": "夜勤は三人で交替して担当している。",
+          "exampleMeaning": "夜班由三個人輪流負責。"
+        },
+        {
+          "no": 426,
+          "word": "収集",
+          "reading": "しゅうしゅう",
+          "accent": [
+            0
+          ],
+          "meaning": "收集、回收",
+          "pos": "名・する",
+          "example": "燃えるごみの収集は毎週火曜日だ。",
+          "exampleMeaning": "可燃垃圾每週二回收。"
+        },
+        {
+          "no": 427,
+          "word": "配布",
+          "reading": "はいふ",
+          "accent": [
+            0,
+            1
+          ],
+          "meaning": "發放",
+          "pos": "名・する",
+          "example": "駅前で新しい店のチラシを配布している。",
+          "exampleMeaning": "有人在車站前發放新店的傳單。"
+        },
+        {
+          "no": 428,
+          "word": "処理",
+          "reading": "しょり",
+          "accent": [
+            1
+          ],
+          "meaning": "處理",
+          "pos": "名・する",
+          "example": "今日中にこのデータを処理しなければならない。",
+          "exampleMeaning": "今天之內必須處理完這些資料。"
+        },
+        {
+          "no": 429,
+          "word": "需要",
+          "reading": "じゅよう",
+          "accent": [
+            0
+          ],
+          "meaning": "需求",
+          "pos": "名",
+          "example": "夏はエアコンの需要が高まる。",
+          "exampleMeaning": "夏天冷氣的需求會增加。"
+        },
+        {
+          "no": 430,
+          "word": "提供",
+          "reading": "ていきょう",
+          "accent": [
+            0
+          ],
+          "meaning": "提供",
+          "pos": "名・する",
+          "example": "このホテルは無料で朝食を提供している。",
+          "exampleMeaning": "這家飯店免費提供早餐。"
+        },
+        {
+          "no": 431,
+          "word": "用途",
+          "reading": "ようと",
+          "accent": [
+            1
+          ],
+          "meaning": "用途",
+          "pos": "名",
+          "example": "この部屋は用途に合わせて広さを変えられる。",
+          "exampleMeaning": "這個房間可以依用途改變大小。"
+        }
+      ]
     }
   ]
 }
