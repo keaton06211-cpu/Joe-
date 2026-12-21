@@ -15,31 +15,31 @@ const LC = {
 };
 
 const SAMPLE = [
-  { id:1, word:"桜", reading:"さくら", pos:"名詞", level:"N5", image:"",
+  { id:1, word:"桜", reading:"さくら", accent:[0], pos:"名詞", level:"N5", image:"",
     examples:[
       {ja:"春になると桜が咲きます。",zh:"一到春天，櫻花就會盛開。"},
       {ja:"公園の桜はとてもきれいです。",zh:"公園的櫻花非常美麗。"},
       {ja:"桜の花びらが風に舞っています。",zh:"櫻花花瓣在風中飛舞。"},
     ]},
-  { id:2, word:"静か", reading:"しずか", pos:"形容詞", level:"N4", image:"",
+  { id:2, word:"静か", reading:"しずか", accent:[1], pos:"形容詞", level:"N4", image:"",
     examples:[
       {ja:"この図書館はとても静かです。",zh:"這間圖書館非常安靜。"},
       {ja:"夜の街は静かになります。",zh:"夜晚的街道變得安靜了。"},
       {ja:"静かな場所で勉強したいです。",zh:"我想在安靜的地方讀書。"},
     ]},
-  { id:3, word:"頑張る", reading:"がんばる", pos:"動詞", level:"N4", image:"",
+  { id:3, word:"頑張る", reading:"がんばる", accent:[3], pos:"動詞", level:"N4", image:"",
     examples:[
       {ja:"試験のために毎日頑張っています。",zh:"為了考試每天都在努力。"},
       {ja:"もう少し頑張ってみてください。",zh:"請再稍微努力看看。"},
       {ja:"彼女はいつも全力で頑張ります。",zh:"她總是全力以赴地努力。"},
     ]},
-  { id:4, word:"懐かしい", reading:"なつかしい", pos:"形容詞", level:"N2", image:"",
+  { id:4, word:"懐かしい", reading:"なつかしい", accent:[4], pos:"形容詞", level:"N2", image:"",
     examples:[
       {ja:"故郷の味が懐かしい。",zh:"我很懷念故鄉的味道。"},
       {ja:"昔の写真を見て懐かしくなった。",zh:"看著以前的照片，變得很懷念。"},
       {ja:"この歌を聴くと懐かしい気持ちになる。",zh:"聽到這首歌就會湧現懷念的感覺。"},
     ]},
-  { id:5, word:"曖昧", reading:"あいまい", pos:"名詞", level:"N1", image:"",
+  { id:5, word:"曖昧", reading:"あいまい", accent:[0], pos:"名詞", level:"N1", image:"",
     examples:[
       {ja:"彼の返事は曖昧だった。",zh:"他的回答很模糊。"},
       {ja:"曖昧な表現は誤解を生む。",zh:"模糊的表達會產生誤解。"},
@@ -48,7 +48,7 @@ const SAMPLE = [
 ];
 
 const EMPTY_FORM = {
-  word:"", reading:"", meaning:"", pos:"名詞", level:"N5", image:"",
+  word:"", reading:"", accent:"", meaning:"", pos:"名詞", level:"N5", image:"",
   examples:[{ja:"",zh:""},{ja:"",zh:""},{ja:"",zh:""}],
 };
 
@@ -78,6 +78,16 @@ function mapPos(p) {
   return POS_MAP[p.split("・")[0]] || "其他";
 }
 const wordKey = (w) => `${w.word}|${w.reading}`;
+
+// Pitch accent: [0] → ⓪, [5,0] → ⑤⓪. Accepts an array, a number or "2,1".
+function parseAccent(a) {
+  if (a===undefined || a===null || a==="") return [];
+  const list = Array.isArray(a) ? a : String(a).split(/[,、\s]+/);
+  return list.map(x=>parseInt(x,10)).filter(n=>Number.isInteger(n) && n>=0 && n<=20);
+}
+function accentLabel(a) {
+  return parseAccent(a).map(n=>n===0?"⓪":String.fromCharCode(0x2460+n-1)).join("");
+}
 function localDate() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -88,24 +98,27 @@ function localDate() {
 function dailyToCards(data, existing, imported) {
   const today = localDate();
   const have = new Set(existing.map(wordKey));
-  const fresh = [], seen = [];
+  const fresh = [], seen = [], patches = {};
   for (const b of (data && Array.isArray(data.batches) ? data.batches : [])) {
     if (!b || !b.date || b.date > today || !Array.isArray(b.words)) continue;
     for (const w of b.words) {
       if (!w || !w.word || !w.reading) continue;
       const key = wordKey(w);
+      const accent = parseAccent(w.accent);
+      if (accent.length) patches[key] = accent;
       if (imported.has(key) || have.has(key)) { seen.push(key); continue; }
       have.add(key); seen.push(key);
       fresh.push({
         id:`d${b.date}-${w.no ?? fresh.length}`,
-        word:w.word, reading:w.reading, meaning:w.meaning||"",
+        word:w.word, reading:w.reading, accent, meaning:w.meaning||"",
         pos:mapPos(w.pos), posDetail:w.pos||"", level:w.level||b.level||"N2", image:"",
         examples:w.example ? [{ja:w.example, zh:w.exampleMeaning||""}] : [],
         addedDate:b.date,
       });
     }
   }
-  return { fresh, seen };
+  for (const sw of SAMPLE) if (sw.accent) patches[wordKey(sw)] = sw.accent;
+  return { fresh, seen, patches };
 }
 
 // ── SRS helpers ──────────────────────────────────────────────────
@@ -187,9 +200,13 @@ export default function App() {
         if (!r.ok) return;
         const data = await r.json();
         const imported = loadImported();
-        const { fresh, seen } = dailyToCards(data, wordsRef.current, imported);
+        const { fresh, seen, patches } = dailyToCards(data, wordsRef.current, imported);
         seen.forEach(k=>imported.add(k));
         try { localStorage.setItem(IMPORTED_KEY, JSON.stringify([...imported])); } catch {}
+        // Fill in a missing accent on cards already in the deck (progress untouched).
+        if (wordsRef.current.some(w=>!parseAccent(w.accent).length && patches[wordKey(w)])) {
+          setWords(p => p.map(w => (!parseAccent(w.accent).length && patches[wordKey(w)]) ? {...w, accent:patches[wordKey(w)]} : w));
+        }
         if (fresh.length) {
           setWords(p => {
             const have = new Set(p.map(wordKey));
@@ -260,7 +277,7 @@ export default function App() {
   function handleAdd() {
     if (!validate()) return;
     const filled = form.examples.filter(e=>e.ja.trim());
-    setWords(p=>[{...form, id:nextId.current++, examples:filled},...p]);
+    setWords(p=>[{...form, accent:parseAccent(form.accent), id:nextId.current++, examples:filled},...p]);
     setForm(EMPTY_FORM); setShowForm(false); setErrors({});
     showToast("✿ 單字新增成功！");
   }
@@ -396,6 +413,7 @@ export default function App() {
                 ]},
                 {cat:"📅 每日單字",color:"#22C55E",bg:dark?"#0A1F12":"#F0FDF4",border:dark?"#1A4A2A":"#86EFAC",items:[
                   {q:"每日單字怎麼來？",a:"每天打開 App 時，會自動加入當天準備好的新單字，放在單字本最前面，並出現在「今日複習」。"},
+                  {q:"讀音旁的圈圈數字是什麼？",a:"是重音（アクセント）：⓪ 平板型，① 頭高型，其他數字表示在第幾拍之後音調下降。有兩個數字代表兩種念法都可以。"},
                   {q:"會不會重複或洗掉進度？",a:"不會。已經有的單字會跳過，複習進度照常保留；刪掉的每日單字也不會再被加回來。"},
                 ]},
                 {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
@@ -475,6 +493,11 @@ export default function App() {
               <div style={{gridColumn:"1 / -1"}}>
                 <Field label="中文意思" dark={dark}>
                   <input value={form.meaning} onChange={e=>setForm(f=>({...f,meaning:e.target.value}))} placeholder="例：櫻花（選填）" style={IS(false,dark)}/>
+                </Field>
+              </div>
+              <div style={{gridColumn:"1 / -1"}}>
+                <Field label="重音" dark={dark}>
+                  <input value={form.accent} onChange={e=>setForm(f=>({...f,accent:e.target.value}))} placeholder="例：0，兩種讀法寫 2,1（選填）" inputMode="numeric" style={IS(false,dark)}/>
                 </Field>
               </div>
               <Field label="詞性" dark={dark}>
@@ -606,6 +629,7 @@ export default function App() {
                               <span style={{fontSize:56,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,textAlign:"center"}}>{word.word}</span>
                               <div style={{display:"flex",alignItems:"center",gap:8}}>
                                 <span style={{fontSize:17,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:2}}>{word.reading}</span>
+                                {accentLabel(word.accent) && <span title="重音" style={{fontSize:15,color:dark?"#F9A8D4":"#BE185D",fontFamily:"sans-serif"}}>{accentLabel(word.accent)}</span>}
                                 <span onClick={e=>{e.stopPropagation();speak(word.word,word.reading,word.id);}}
                                   style={{fontSize:15,cursor:"pointer",display:"inline-block",
                                     animation:speaking===word.id?"pulse .6s ease-in-out infinite alternate":"none",
@@ -626,7 +650,7 @@ export default function App() {
                             <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:8,flexShrink:0}}>
                               <div style={{display:"flex",alignItems:"baseline",gap:7}}>
                                 <span style={{fontSize:17,fontWeight:700,color:c.text}}>{word.word}</span>
-                                <span style={{fontSize:12,color:c.text,fontFamily:"sans-serif",opacity:.7,letterSpacing:1}}>{word.reading}</span>
+                                <span style={{fontSize:12,color:c.text,fontFamily:"sans-serif",opacity:.7,letterSpacing:1}}>{word.reading}{accentLabel(word.accent)?" "+accentLabel(word.accent):""}</span>
                               </div>
                               <span style={{fontSize:9,color:c.text,opacity:.5,background:"rgba(255,255,255,.5)",borderRadius:5,padding:"1px 7px",fontFamily:"sans-serif"}}>例 文</span>
                             </div>
@@ -729,7 +753,7 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
             <div style={{flex:1,display:"flex",flexDirection:"column",gap:12}}>
               <div style={{textAlign:"center"}}>
                 <div style={{fontSize:44,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,marginBottom:6}}>{word.word}</div>
-                <div style={{fontSize:19,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:2}}>{word.reading}</div>
+                <div style={{fontSize:19,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:2}}>{word.reading}{accentLabel(word.accent) && <span style={{marginLeft:6,color:dark?"#F9A8D4":"#BE185D"}}>{accentLabel(word.accent)}</span>}</div>
                 {word.meaning && <div style={{fontSize:16,fontWeight:600,color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",marginTop:8}}>{word.meaning}</div>}
                 <div style={{fontSize:12,color:T.textSub,fontFamily:"sans-serif",marginTop:4}}>{word.posDetail||word.pos} · {word.level}</div>
               </div>

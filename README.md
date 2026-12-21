@@ -78,11 +78,12 @@ npm run build
 ## 📅 每日單字
 
 `public/daily-words.json` 裡每天一個批次（`date` 為 YYYY-MM-DD）。App 每次打開或回到前景時會讀這個檔案，
-把日期不晚於今天的單字加進單字本：已經有的（同單字＋讀音）會跳過，刪掉的也不會再加回來，複習進度不受影響。
+把日期不晚於今天的單字加進單字本（`accent` 是重音，數字陣列，例如 `[2,1]`；已在單字本裡但還沒有重音的字會自動補上）。
+加入時：已經有的（同單字＋讀音）會跳過，刪掉的也不會再加回來，複習進度不受影響。
 
 ```json
 { "date": "2026-12-21", "level": "N2", "words": [
-  { "no": 409, "word": "…", "reading": "…", "meaning": "…", "pos": "名", "example": "…", "exampleMeaning": "…" }
+  { "no": 409, "word": "…", "reading": "…", "accent": [0], "meaning": "…", "pos": "名", "example": "…", "exampleMeaning": "…" }
 ] }
 ```
 
