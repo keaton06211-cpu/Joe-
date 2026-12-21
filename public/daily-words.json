@@ -237,6 +237,153 @@
           "exampleMeaning": "請把你看到的照實說出來。"
         }
       ]
+    },
+    {
+      "date": "2026-12-21",
+      "source": "Joe 的截圖（12 個字）",
+      "words": [
+        {
+          "word": "老舗",
+          "reading": "しにせ",
+          "meaning": "老字號",
+          "pos": "名",
+          "level": "N1",
+          "accent": [
+            0
+          ],
+          "example": "この店は百年続く老舗の和菓子屋だ。",
+          "exampleMeaning": "這家店是延續百年的老字號和菓子店。"
+        },
+        {
+          "word": "縁起",
+          "reading": "えんぎ",
+          "meaning": "兆頭（縁起がいい＝吉利）",
+          "pos": "名",
+          "level": "N2",
+          "accent": [
+            0
+          ],
+          "example": "富士山の夢は縁起がいいと言われている。",
+          "exampleMeaning": "據說夢到富士山很吉利。"
+        },
+        {
+          "word": "込める",
+          "reading": "こめる",
+          "meaning": "灌注、寄託（心意）",
+          "pos": "動",
+          "level": "N2",
+          "accent": [
+            2
+          ],
+          "example": "心を込めて手紙を書いた。",
+          "exampleMeaning": "我用心寫了這封信。"
+        },
+        {
+          "word": "干支",
+          "reading": "えと",
+          "meaning": "生肖",
+          "pos": "名",
+          "level": "N1",
+          "accent": [
+            0
+          ],
+          "example": "来年の干支は何ですか。",
+          "exampleMeaning": "明年的生肖是什麼？"
+        },
+        {
+          "word": "置物",
+          "reading": "おきもの",
+          "meaning": "擺飾",
+          "pos": "名",
+          "level": "N2",
+          "accent": [
+            0
+          ],
+          "example": "玄関に猫の置物を飾った。",
+          "exampleMeaning": "在玄關擺了貓的擺飾。"
+        },
+        {
+          "word": "毛並み",
+          "reading": "けなみ",
+          "meaning": "毛色、毛的紋路",
+          "pos": "名",
+          "level": "N1",
+          "accent": [
+            0
+          ],
+          "example": "この犬は毛並みがとてもきれいだ。",
+          "exampleMeaning": "這隻狗的毛色非常漂亮。"
+        },
+        {
+          "word": "魔除け",
+          "reading": "まよけ",
+          "meaning": "驅邪",
+          "pos": "名",
+          "level": "N1",
+          "accent": [
+            0
+          ],
+          "example": "魔除けのお守りを鞄につけている。",
+          "exampleMeaning": "我在包包上掛著驅邪的護身符。"
+        },
+        {
+          "word": "繁栄",
+          "reading": "はんえい",
+          "meaning": "繁榮、興旺",
+          "pos": "名・する",
+          "level": "N2",
+          "accent": [
+            0
+          ],
+          "example": "町の繁栄を願って祭りが行われる。",
+          "exampleMeaning": "為了祈求城鎮繁榮而舉辦祭典。"
+        },
+        {
+          "word": "繁盛",
+          "reading": "はんじょう",
+          "meaning": "興隆（商売繁盛＝生意興隆）",
+          "pos": "名・する",
+          "level": "N1",
+          "accent": [
+            1
+          ],
+          "example": "招き猫は商売繁盛のシンボルだ。",
+          "exampleMeaning": "招財貓是生意興隆的象徵。"
+        },
+        {
+          "word": "招く",
+          "reading": "まねく",
+          "meaning": "招來、邀請",
+          "pos": "動",
+          "level": "N2",
+          "accent": [
+            2
+          ],
+          "example": "友達を家に招いて食事をした。",
+          "exampleMeaning": "我邀請朋友來家裡吃飯。"
+        },
+        {
+          "word": "手を組む",
+          "reading": "てをくむ",
+          "meaning": "聯手、合作",
+          "pos": "慣用句",
+          "level": "N2",
+          "example": "二つの会社が手を組んで新製品を開発した。",
+          "exampleMeaning": "兩家公司聯手開發了新產品。"
+        },
+        {
+          "word": "身近",
+          "reading": "みぢか",
+          "meaning": "切身、貼近生活",
+          "pos": "名・ナ形",
+          "level": "N2",
+          "accent": [
+            0
+          ],
+          "example": "環境問題は私たちにとって身近な問題だ。",
+          "exampleMeaning": "環境問題是貼近我們生活的問題。"
+        }
+      ]
     }
   ]
 }
