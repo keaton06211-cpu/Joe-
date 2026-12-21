@@ -70,6 +70,11 @@ npm run build
 
 ---
 
+## ☁ Google 登入與備份
+
+備份到 Google 雲端硬碟需要一個 Google OAuth 用戶端 ID，設定步驟見 [GOOGLE_SETUP.md](GOOGLE_SETUP.md)。
+在 Vercel 設定環境變數 `VITE_GOOGLE_CLIENT_ID` 後重新部署即可。
+
 ## 📅 每日單字
 
 `public/daily-words.json` 裡每天一個批次（`date` 為 YYYY-MM-DD）。App 每次打開或回到前景時會讀這個檔案，

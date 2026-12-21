@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import * as GD from "./googleDrive";
 
 // ── Constants ────────────────────────────────────────────────────
 const JLPT_LEVELS = ["全部","N5","N4","N3","N2","N1"];
@@ -163,6 +164,7 @@ export default function App() {
   const [dark,         setDark]         = useState(false);
   const [showQA,       setShowQA]       = useState(false);
   const [driveStatus,  setDriveStatus]  = useState("idle");
+  const [googleEmail,  setGoogleEmail]  = useState(GD.signedInEmail);
   const [reviewIdx,    setReviewIdx]    = useState(0);
   const [reviewFlip,   setReviewFlip]   = useState(false);
   const nextId = useRef(Math.max(100, ...words.map(w=>typeof w.id==="number"?w.id+1:0)));
@@ -286,45 +288,57 @@ export default function App() {
   }
 
   // ── Drive ──────────────────────────────────────────────────────
-  async function callDrive(prompt) {
-    const r = await fetch("https://api.anthropic.com/v1/messages",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        model:"claude-sonnet-4-20250514", max_tokens:1000,
-        messages:[{role:"user",content:prompt}],
-        mcp_servers:[{type:"url",url:"https://drivemcp.googleapis.com/mcp/v1",name:"gdrive"}],
-      }),
-    });
-    if (!r.ok) throw new Error("api");
-    return r.json();
+  function goSignIn(action) {
+    if (!GD.isConfigured()) { showToast("⚠ 尚未設定 Google 登入"); return; }
+    GD.startSignIn(action);
   }
 
   async function handleBackup() {
     setDriveStatus("saving");
     try {
-      const payload = JSON.stringify({version:1,savedAt:new Date().toISOString(),words},null,2);
-      await callDrive(`Create a file named "joe_tangocho_backup.json" in Google Drive with this JSON:\n\n${payload}`);
-      showToast("☁ 已備份到 Google Drive！");
-    } catch { showToast("⚠ 備份失敗"); }
+      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current});
+      showToast("☁ 已備份到 Google 雲端硬碟！");
+    } catch (e) {
+      if (GD.needsSignIn(e)) { goSignIn("backup"); return; }
+      showToast("⚠ 備份失敗");
+    }
     finally { setTimeout(()=>setDriveStatus("idle"),2500); }
   }
 
-  async function handleRestore() {
+  async function handleRestore(skipConfirm=false) {
     setDriveStatus("restoring");
     try {
-      const data = await callDrive('Search Google Drive for "joe_tangocho_backup.json". Return its full JSON content only, or exactly: NOT_FOUND');
-      const raw = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
-      if (raw.includes("NOT_FOUND")) { showToast("⚠ 找不到備份檔案"); return; }
-      const m = raw.match(/\{[\s\S]*\}/);
-      if (!m) throw new Error();
-      const parsed = JSON.parse(m[0]);
-      if (parsed.words&&Array.isArray(parsed.words)) {
-        setWords(parsed.words);
-        showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
-      } else throw new Error();
-    } catch { showToast("⚠ 還原失敗"); }
+      const parsed = await GD.restoreFromDrive();
+      if (!parsed) { showToast("⚠ 雲端硬碟裡還沒有備份"); return; }
+      if (!parsed.words || !Array.isArray(parsed.words)) throw new Error();
+      const when = parsed.savedAt ? new Date(parsed.savedAt).toLocaleString("zh-TW") : "";
+      if (!skipConfirm && !window.confirm(`要用雲端備份（${parsed.words.length} 個單字${when?"，"+when:""}）取代目前的單字本嗎？`)) return;
+      setWords(parsed.words);
+      showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
+    } catch (e) {
+      if (GD.needsSignIn(e)) { goSignIn("restore"); return; }
+      showToast("⚠ 還原失敗");
+    }
     finally { setTimeout(()=>setDriveStatus("idle"),2500); }
   }
+
+  function handleGoogleButton() {
+    if (googleEmail) {
+      if (window.confirm(`要登出 Google（${googleEmail}）嗎？`)) { GD.signOut(); setGoogleEmail(null); showToast("已登出 Google"); }
+    } else goSignIn("login");
+  }
+
+  // Coming back from Google's sign-in page: finish sign-in, then continue what was asked.
+  useEffect(() => {
+    GD.handleRedirect().then(res => {
+      if (!res) return;
+      if (!res.ok) { showToast(res.error==="access_denied"?"已取消 Google 登入":"⚠ Google 登入失敗"); return; }
+      setGoogleEmail(GD.signedInEmail());
+      if (res.action==="backup") handleBackup();
+      else if (res.action==="restore") handleRestore();
+      else showToast("✓ 已登入 Google");
+    });
+  }, []);
 
   // ── Render ─────────────────────────────────────────────────────
   const CSS = `
@@ -385,8 +399,8 @@ export default function App() {
                   {q:"會不會重複或洗掉進度？",a:"不會。已經有的單字會跳過，複習進度照常保留；刪掉的每日單字也不會再被加回來。"},
                 ]},
                 {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
-                  {q:"如何備份？",a:"點 Header「☁ 備份」，資料自動存到 Google Drive 的 joe_tangocho_backup.json。"},
-                  {q:"如何換手機同步？",a:"舊機按「☁ 備份」→ 新機連接同一 Google 帳號 → 按「↓ 還原」。"},
+                  {q:"如何備份？",a:"先點「G 登入 Google」，再點「☁ 備份」，資料會存到 Google 雲端硬碟的 joe_tangocho_backup.json。之後每次備份都會更新同一個檔案。"},
+                  {q:"如何換手機同步？",a:"舊機按「☁ 備份」→ 新機登入同一個 Google 帳號 → 按「↓ 還原」。"},
                 ]},
               ].map(sec=>(
                 <div key={sec.cat}>
@@ -421,11 +435,15 @@ export default function App() {
               style={{background:dark?"#2E2E2E":"#F3F4F6",border:`1px solid ${dark?"#444":"#E5E7EB"}`,borderRadius:18,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#F5F5F5":"#374151",fontFamily:"sans-serif"}}>
               {dark?"☀ 亮色":"🌙 暗色"}
             </button>
+            <button onClick={handleGoogleButton}
+              style={{background:dark?"#2E2E2E":"#fff",border:`1px solid ${dark?"#444":"#E5E7EB"}`,borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#F5F5F5":"#374151",fontFamily:"sans-serif",maxWidth:170,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+              {googleEmail?`G ${googleEmail}`:"G 登入 Google"}
+            </button>
             <button onClick={handleBackup} disabled={driveStatus!=="idle"}
               style={{background:dark?"#1E3A5F":"#fff",border:"1px solid #93C5FD",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#93C5FD":"#1E3A8A",fontFamily:"sans-serif",opacity:driveStatus==="saving"?.6:1}}>
               ☁ {driveStatus==="saving"?"備份中…":"備份"}
             </button>
-            <button onClick={handleRestore} disabled={driveStatus!=="idle"}
+            <button onClick={()=>handleRestore()} disabled={driveStatus!=="idle"}
               style={{background:dark?"#14532D":"#fff",border:"1px solid #86EFAC",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#86EFAC":"#166534",fontFamily:"sans-serif",opacity:driveStatus==="restoring"?.6:1}}>
               ↓ {driveStatus==="restoring"?"還原中…":"還原"}
             </button>
