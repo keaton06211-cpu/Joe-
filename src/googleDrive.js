@@ -9,7 +9,9 @@
 // Scope drive.file only lets the app see files it created itself, so it cannot read
 // anything else in the user's Drive.
 
-export const CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || "").trim();
+// Joe's OAuth client ID (public, not a secret). VITE_GOOGLE_CLIENT_ID overrides it if set.
+const DEFAULT_CLIENT_ID = "313302252691-9i8cp0thbir83qmkmt7idqkll0668pe8.apps.googleusercontent.com";
+export const CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_CLIENT_ID).trim();
 const SCOPES = "https://www.googleapis.com/auth/drive.file email";
 const BACKUP_NAME = "joe_tangocho_backup.json";
 
