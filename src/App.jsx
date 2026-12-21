@@ -85,8 +85,49 @@ function parseAccent(a) {
   const list = Array.isArray(a) ? a : String(a).split(/[,、\s]+/);
   return list.map(x=>parseInt(x,10)).filter(n=>Number.isInteger(n) && n>=0 && n<=20);
 }
-function accentLabel(a) {
-  return parseAccent(a).map(n=>n===0?"⓪":String.fromCharCode(0x2460+n-1)).join("");
+// Pitch accent drawn as lines along the kana, like NHK/OJAD.
+// HIGH_ON_TOP decides which side the high-pitch line sits on.
+const HIGH_ON_TOP = true;
+const SMALL_KANA = "ゃゅょャュョぁぃぅぇぉァィゥェォゎヮ";
+function morae(reading) {
+  const out = [];
+  for (const ch of reading) {
+    if (out.length && SMALL_KANA.includes(ch)) out[out.length-1] += ch; else out.push(ch);
+  }
+  return out;
+}
+// n = accent number: 0 flat (low then high to the end), 1 high then low,
+// n>1 low, high up to mora n, then low.
+function isHigh(n, j) {
+  if (n===0) return j>0;
+  if (n===1) return j===0;
+  return j>0 && j<n;
+}
+function PitchReading({ reading, accent, color, style }) {
+  const acc = parseAccent(accent);
+  if (!acc.length) return <span style={style}>{reading}</span>;
+  const m = morae(reading);
+  const line = `2px solid ${color}`;
+  const none = "2px solid transparent";
+  return (
+    <span style={{...style, display:"inline-flex", flexWrap:"wrap", alignItems:"center"}} title="重音">
+      {acc.map((n,i)=>(
+        <span key={i} style={{display:"inline-flex", alignItems:"stretch"}}>
+          {i>0 && <span style={{margin:"0 6px", opacity:.45}}>/</span>}
+          {m.map((k,j)=>{
+            const top = isHigh(n,j)===HIGH_ON_TOP;
+            const turn = j>0 && isHigh(n,j)!==isHigh(n,j-1);
+            const tail = n>0 && n===m.length && j===m.length-1;
+            return (
+              <span key={j} style={{display:"inline-block", padding:"1px 1px 0", lineHeight:1.25,
+                borderTop: top?line:none, borderBottom: top?none:line,
+                borderLeft: turn?line:"none", borderRight: tail?line:"none"}}>{k}</span>
+            );
+          })}
+        </span>
+      ))}
+    </span>
+  );
 }
 function localDate() {
   const d = new Date();
@@ -413,7 +454,7 @@ export default function App() {
                 ]},
                 {cat:"📅 每日單字",color:"#22C55E",bg:dark?"#0A1F12":"#F0FDF4",border:dark?"#1A4A2A":"#86EFAC",items:[
                   {q:"每日單字怎麼來？",a:"每天打開 App 時，會自動加入當天準備好的新單字，放在單字本最前面，並出現在「今日複習」。"},
-                  {q:"讀音旁的圈圈數字是什麼？",a:"是重音（アクセント）：⓪ 平板型，① 頭高型，其他數字表示在第幾拍之後音調下降。有兩個數字代表兩種念法都可以。"},
+                  {q:"讀音上的線條是什麼？",a:"是重音（アクセント）：線條在上面的假名念高音，在下面的念低音，直線轉折的地方就是音調升降。有兩組讀音代表兩種念法都可以。"},
                   {q:"會不會重複或洗掉進度？",a:"不會。已經有的單字會跳過，複習進度照常保留；刪掉的每日單字也不會再被加回來。"},
                 ]},
                 {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
@@ -496,7 +537,7 @@ export default function App() {
                 </Field>
               </div>
               <div style={{gridColumn:"1 / -1"}}>
-                <Field label="重音" dark={dark}>
+                <Field label="重音（數字）" dark={dark}>
                   <input value={form.accent} onChange={e=>setForm(f=>({...f,accent:e.target.value}))} placeholder="例：0，兩種讀法寫 2,1（選填）" inputMode="numeric" style={IS(false,dark)}/>
                 </Field>
               </div>
@@ -628,8 +669,7 @@ export default function App() {
                             <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:10}}>
                               <span style={{fontSize:56,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,textAlign:"center"}}>{word.word}</span>
                               <div style={{display:"flex",alignItems:"center",gap:8}}>
-                                <span style={{fontSize:17,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:2}}>{word.reading}</span>
-                                {accentLabel(word.accent) && <span title="重音" style={{fontSize:15,color:dark?"#F9A8D4":"#BE185D",fontFamily:"sans-serif"}}>{accentLabel(word.accent)}</span>}
+                                <PitchReading reading={word.reading} accent={word.accent} color={dark?"#F9A8D4":"#BE185D"} style={{fontSize:17,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:1}}/>
                                 <span onClick={e=>{e.stopPropagation();speak(word.word,word.reading,word.id);}}
                                   style={{fontSize:15,cursor:"pointer",display:"inline-block",
                                     animation:speaking===word.id?"pulse .6s ease-in-out infinite alternate":"none",
@@ -650,7 +690,7 @@ export default function App() {
                             <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:8,flexShrink:0}}>
                               <div style={{display:"flex",alignItems:"baseline",gap:7}}>
                                 <span style={{fontSize:17,fontWeight:700,color:c.text}}>{word.word}</span>
-                                <span style={{fontSize:12,color:c.text,fontFamily:"sans-serif",opacity:.7,letterSpacing:1}}>{word.reading}{accentLabel(word.accent)?" "+accentLabel(word.accent):""}</span>
+                                <PitchReading reading={word.reading} accent={word.accent} color={c.text} style={{fontSize:12,color:c.text,fontFamily:"sans-serif",opacity:.8}}/>
                               </div>
                               <span style={{fontSize:9,color:c.text,opacity:.5,background:"rgba(255,255,255,.5)",borderRadius:5,padding:"1px 7px",fontFamily:"sans-serif"}}>例 文</span>
                             </div>
@@ -753,7 +793,7 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
             <div style={{flex:1,display:"flex",flexDirection:"column",gap:12}}>
               <div style={{textAlign:"center"}}>
                 <div style={{fontSize:44,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,marginBottom:6}}>{word.word}</div>
-                <div style={{fontSize:19,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:2}}>{word.reading}{accentLabel(word.accent) && <span style={{marginLeft:6,color:dark?"#F9A8D4":"#BE185D"}}>{accentLabel(word.accent)}</span>}</div>
+                <div style={{display:"flex",justifyContent:"center"}}><PitchReading reading={word.reading} accent={word.accent} color={dark?"#F9A8D4":"#BE185D"} style={{fontSize:19,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:1}}/></div>
                 {word.meaning && <div style={{fontSize:16,fontWeight:600,color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",marginTop:8}}>{word.meaning}</div>}
                 <div style={{fontSize:12,color:T.textSub,fontFamily:"sans-serif",marginTop:4}}>{word.posDetail||word.pos} · {word.level}</div>
               </div>
