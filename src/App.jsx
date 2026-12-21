@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import * as GD from "./googleDrive";
 
 // ── Constants ────────────────────────────────────────────────────
 const JLPT_LEVELS = ["全部","N5","N4","N3","N2","N1"];
@@ -47,9 +48,65 @@ const SAMPLE = [
 ];
 
 const EMPTY_FORM = {
-  word:"", reading:"", pos:"名詞", level:"N5", image:"",
+  word:"", reading:"", meaning:"", pos:"名詞", level:"N5", image:"",
   examples:[{ja:"",zh:""},{ja:"",zh:""},{ja:"",zh:""}],
 };
+
+// ── Storage ──────────────────────────────────────────────────────
+const STORAGE_KEY  = "joe-tangocho-words-v1";
+const IMPORTED_KEY = "joe-tangocho-daily-imported-v1";
+const DAILY_URL    = "/daily-words.json";
+
+function loadWords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+  } catch {}
+  return SAMPLE;
+}
+
+function loadImported() {
+  try { const p = JSON.parse(localStorage.getItem(IMPORTED_KEY)||"[]"); return new Set(Array.isArray(p)?p:[]); }
+  catch { return new Set(); }
+}
+
+// ── Daily words ──────────────────────────────────────────────────
+const POS_MAP = { "名":"名詞", "動":"動詞", "形":"形容詞", "イ形":"形容詞", "ナ形":"形容詞", "副":"副詞", "助":"助詞" };
+function mapPos(p) {
+  if (!p) return "其他";
+  if (POS_LIST.includes(p)) return p;
+  return POS_MAP[p.split("・")[0]] || "其他";
+}
+const wordKey = (w) => `${w.word}|${w.reading}`;
+function localDate() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+// Turns the daily file into new cards, skipping words already in the deck
+// or already imported once (so a word deleted on purpose never comes back).
+function dailyToCards(data, existing, imported) {
+  const today = localDate();
+  const have = new Set(existing.map(wordKey));
+  const fresh = [], seen = [];
+  for (const b of (data && Array.isArray(data.batches) ? data.batches : [])) {
+    if (!b || !b.date || b.date > today || !Array.isArray(b.words)) continue;
+    for (const w of b.words) {
+      if (!w || !w.word || !w.reading) continue;
+      const key = wordKey(w);
+      if (imported.has(key) || have.has(key)) { seen.push(key); continue; }
+      have.add(key); seen.push(key);
+      fresh.push({
+        id:`d${b.date}-${w.no ?? fresh.length}`,
+        word:w.word, reading:w.reading, meaning:w.meaning||"",
+        pos:mapPos(w.pos), posDetail:w.pos||"", level:w.level||b.level||"N2", image:"",
+        examples:w.example ? [{ja:w.example, zh:w.exampleMeaning||""}] : [],
+        addedDate:b.date,
+      });
+    }
+  }
+  return { fresh, seen };
+}
 
 // ── SRS helpers ──────────────────────────────────────────────────
 function srsStatus(w) {
@@ -94,7 +151,7 @@ function PetalIcon() {
 
 // ── Main App ─────────────────────────────────────────────────────
 export default function App() {
-  const [words,        setWords]        = useState(SAMPLE);
+  const [words,        setWords]        = useState(loadWords);
   const [tab,          setTab]          = useState("all");
   const [filter,       setFilter]       = useState("全部");
   const [showForm,     setShowForm]     = useState(false);
@@ -107,9 +164,48 @@ export default function App() {
   const [dark,         setDark]         = useState(false);
   const [showQA,       setShowQA]       = useState(false);
   const [driveStatus,  setDriveStatus]  = useState("idle");
+  const [googleEmail,  setGoogleEmail]  = useState(GD.signedInEmail);
   const [reviewIdx,    setReviewIdx]    = useState(0);
   const [reviewFlip,   setReviewFlip]   = useState(false);
-  const nextId = useRef(100);
+  const nextId = useRef(Math.max(100, ...words.map(w=>typeof w.id==="number"?w.id+1:0)));
+  const wordsRef = useRef(words);
+  wordsRef.current = words;
+  const dailyBusy = useRef(false);
+
+  // ── Persistence ────────────────────────────────────────────────
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(words)); } catch {}
+  }, [words]);
+
+  // ── Daily words: fetched on open and whenever the app comes back to the front
+  useEffect(() => {
+    async function pullDaily() {
+      if (dailyBusy.current) return;
+      dailyBusy.current = true;
+      try {
+        const r = await fetch(DAILY_URL, { cache:"no-store" });
+        if (!r.ok) return;
+        const data = await r.json();
+        const imported = loadImported();
+        const { fresh, seen } = dailyToCards(data, wordsRef.current, imported);
+        seen.forEach(k=>imported.add(k));
+        try { localStorage.setItem(IMPORTED_KEY, JSON.stringify([...imported])); } catch {}
+        if (fresh.length) {
+          setWords(p => {
+            const have = new Set(p.map(wordKey));
+            return [...fresh.filter(w=>!have.has(wordKey(w))), ...p];
+          });
+          showToast(`✿ 今天新增了 ${fresh.length} 個單字！`);
+        }
+      } catch {
+        // offline or file missing: try again next time
+      } finally { dailyBusy.current = false; }
+    }
+    pullDaily();
+    const onVis = () => { if (document.visibilityState==="visible") pullDaily(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
   // ── Theme ──────────────────────────────────────────────────────
   const T = dark ? {
@@ -192,45 +288,57 @@ export default function App() {
   }
 
   // ── Drive ──────────────────────────────────────────────────────
-  async function callDrive(prompt) {
-    const r = await fetch("https://api.anthropic.com/v1/messages",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        model:"claude-sonnet-4-20250514", max_tokens:1000,
-        messages:[{role:"user",content:prompt}],
-        mcp_servers:[{type:"url",url:"https://drivemcp.googleapis.com/mcp/v1",name:"gdrive"}],
-      }),
-    });
-    if (!r.ok) throw new Error("api");
-    return r.json();
+  function goSignIn(action) {
+    if (!GD.isConfigured()) { showToast("⚠ 尚未設定 Google 登入"); return; }
+    GD.startSignIn(action);
   }
 
   async function handleBackup() {
     setDriveStatus("saving");
     try {
-      const payload = JSON.stringify({version:1,savedAt:new Date().toISOString(),words},null,2);
-      await callDrive(`Create a file named "joe_tangocho_backup.json" in Google Drive with this JSON:\n\n${payload}`);
-      showToast("☁ 已備份到 Google Drive！");
-    } catch { showToast("⚠ 備份失敗"); }
+      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current});
+      showToast("☁ 已備份到 Google 雲端硬碟！");
+    } catch (e) {
+      if (GD.needsSignIn(e)) { goSignIn("backup"); return; }
+      showToast("⚠ 備份失敗");
+    }
     finally { setTimeout(()=>setDriveStatus("idle"),2500); }
   }
 
-  async function handleRestore() {
+  async function handleRestore(skipConfirm=false) {
     setDriveStatus("restoring");
     try {
-      const data = await callDrive('Search Google Drive for "joe_tangocho_backup.json". Return its full JSON content only, or exactly: NOT_FOUND');
-      const raw = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
-      if (raw.includes("NOT_FOUND")) { showToast("⚠ 找不到備份檔案"); return; }
-      const m = raw.match(/\{[\s\S]*\}/);
-      if (!m) throw new Error();
-      const parsed = JSON.parse(m[0]);
-      if (parsed.words&&Array.isArray(parsed.words)) {
-        setWords(parsed.words);
-        showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
-      } else throw new Error();
-    } catch { showToast("⚠ 還原失敗"); }
+      const parsed = await GD.restoreFromDrive();
+      if (!parsed) { showToast("⚠ 雲端硬碟裡還沒有備份"); return; }
+      if (!parsed.words || !Array.isArray(parsed.words)) throw new Error();
+      const when = parsed.savedAt ? new Date(parsed.savedAt).toLocaleString("zh-TW") : "";
+      if (!skipConfirm && !window.confirm(`要用雲端備份（${parsed.words.length} 個單字${when?"，"+when:""}）取代目前的單字本嗎？`)) return;
+      setWords(parsed.words);
+      showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
+    } catch (e) {
+      if (GD.needsSignIn(e)) { goSignIn("restore"); return; }
+      showToast("⚠ 還原失敗");
+    }
     finally { setTimeout(()=>setDriveStatus("idle"),2500); }
   }
+
+  function handleGoogleButton() {
+    if (googleEmail) {
+      if (window.confirm(`要登出 Google（${googleEmail}）嗎？`)) { GD.signOut(); setGoogleEmail(null); showToast("已登出 Google"); }
+    } else goSignIn("login");
+  }
+
+  // Coming back from Google's sign-in page: finish sign-in, then continue what was asked.
+  useEffect(() => {
+    GD.handleRedirect().then(res => {
+      if (!res) return;
+      if (!res.ok) { showToast(res.error==="access_denied"?"已取消 Google 登入":"⚠ Google 登入失敗"); return; }
+      setGoogleEmail(GD.signedInEmail());
+      if (res.action==="backup") handleBackup();
+      else if (res.action==="restore") handleRestore();
+      else showToast("✓ 已登入 Google");
+    });
+  }, []);
 
   // ── Render ─────────────────────────────────────────────────────
   const CSS = `
@@ -286,9 +394,13 @@ export default function App() {
                   {q:"如何使用今日複習？",a:"點擊上方「🔔 今日複習」分頁，看到單字後點「翻面看答案」，再按「✓ 記得」或「✗ 忘了」給予回饋。"},
                   {q:"卡片上的狀態標籤是什麼意思？",a:"未學習＝從未複習；需複習＝已到期；明天到期＝明天需複習；複習中＝已安排未來日期；已熟悉＝通過最高等級。"},
                 ]},
+                {cat:"📅 每日單字",color:"#22C55E",bg:dark?"#0A1F12":"#F0FDF4",border:dark?"#1A4A2A":"#86EFAC",items:[
+                  {q:"每日單字怎麼來？",a:"每天打開 App 時，會自動加入當天準備好的新單字，放在單字本最前面，並出現在「今日複習」。"},
+                  {q:"會不會重複或洗掉進度？",a:"不會。已經有的單字會跳過，複習進度照常保留；刪掉的每日單字也不會再被加回來。"},
+                ]},
                 {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
-                  {q:"如何備份？",a:"點 Header「☁ 備份」，資料自動存到 Google Drive 的 joe_tangocho_backup.json。"},
-                  {q:"如何換手機同步？",a:"舊機按「☁ 備份」→ 新機連接同一 Google 帳號 → 按「↓ 還原」。"},
+                  {q:"如何備份？",a:"先點「G 登入 Google」，再點「☁ 備份」，資料會存到 Google 雲端硬碟的 joe_tangocho_backup.json。之後每次備份都會更新同一個檔案。"},
+                  {q:"如何換手機同步？",a:"舊機按「☁ 備份」→ 新機登入同一個 Google 帳號 → 按「↓ 還原」。"},
                 ]},
               ].map(sec=>(
                 <div key={sec.cat}>
@@ -323,11 +435,15 @@ export default function App() {
               style={{background:dark?"#2E2E2E":"#F3F4F6",border:`1px solid ${dark?"#444":"#E5E7EB"}`,borderRadius:18,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#F5F5F5":"#374151",fontFamily:"sans-serif"}}>
               {dark?"☀ 亮色":"🌙 暗色"}
             </button>
+            <button onClick={handleGoogleButton}
+              style={{background:dark?"#2E2E2E":"#fff",border:`1px solid ${dark?"#444":"#E5E7EB"}`,borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#F5F5F5":"#374151",fontFamily:"sans-serif",maxWidth:170,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+              {googleEmail?`G ${googleEmail}`:"G 登入 Google"}
+            </button>
             <button onClick={handleBackup} disabled={driveStatus!=="idle"}
               style={{background:dark?"#1E3A5F":"#fff",border:"1px solid #93C5FD",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#93C5FD":"#1E3A8A",fontFamily:"sans-serif",opacity:driveStatus==="saving"?.6:1}}>
               ☁ {driveStatus==="saving"?"備份中…":"備份"}
             </button>
-            <button onClick={handleRestore} disabled={driveStatus!=="idle"}
+            <button onClick={()=>handleRestore()} disabled={driveStatus!=="idle"}
               style={{background:dark?"#14532D":"#fff",border:"1px solid #86EFAC",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#86EFAC":"#166534",fontFamily:"sans-serif",opacity:driveStatus==="restoring"?.6:1}}>
               ↓ {driveStatus==="restoring"?"還原中…":"還原"}
             </button>
@@ -356,6 +472,11 @@ export default function App() {
               <Field label="讀音 *" error={errors.reading} dark={dark}>
                 <input value={form.reading} onChange={e=>setForm(f=>({...f,reading:e.target.value}))} placeholder="例：さくら" style={IS(errors.reading,dark)}/>
               </Field>
+              <div style={{gridColumn:"1 / -1"}}>
+                <Field label="中文意思" dark={dark}>
+                  <input value={form.meaning} onChange={e=>setForm(f=>({...f,meaning:e.target.value}))} placeholder="例：櫻花（選填）" style={IS(false,dark)}/>
+                </Field>
+              </div>
               <Field label="詞性" dark={dark}>
                 <select value={form.pos} onChange={e=>setForm(f=>({...f,pos:e.target.value}))} style={IS(false,dark)}>
                   {POS_LIST.map(p=><option key={p}>{p}</option>)}
@@ -509,6 +630,9 @@ export default function App() {
                               </div>
                               <span style={{fontSize:9,color:c.text,opacity:.5,background:"rgba(255,255,255,.5)",borderRadius:5,padding:"1px 7px",fontFamily:"sans-serif"}}>例 文</span>
                             </div>
+                            {word.meaning && (
+                              <div style={{fontSize:13,fontWeight:600,color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",marginBottom:8,flexShrink:0}}>{word.meaning}</div>
+                            )}
                             {word.image && (
                               <div style={{flexShrink:0,marginBottom:7}}>
                                 <img src={word.image} alt={word.word} style={{width:"100%",height:120,objectFit:"cover",borderRadius:10,border:`1px solid ${dark?"#333":c.border}`}}/>
@@ -606,7 +730,8 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
               <div style={{textAlign:"center"}}>
                 <div style={{fontSize:44,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,marginBottom:6}}>{word.word}</div>
                 <div style={{fontSize:19,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:2}}>{word.reading}</div>
-                <div style={{fontSize:12,color:T.textSub,fontFamily:"sans-serif",marginTop:4}}>{word.pos} · {word.level}</div>
+                {word.meaning && <div style={{fontSize:16,fontWeight:600,color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",marginTop:8}}>{word.meaning}</div>}
+                <div style={{fontSize:12,color:T.textSub,fontFamily:"sans-serif",marginTop:4}}>{word.posDetail||word.pos} · {word.level}</div>
               </div>
               {word.image && <img src={word.image} alt="" style={{width:"100%",height:90,objectFit:"cover",borderRadius:10}}/>}
               <div style={{display:"flex",flexDirection:"column",gap:7}}>
