@@ -1135,6 +1135,237 @@
           "exampleMeaning": "那場比賽全日本都在關注。"
         }
       ]
+    },
+    {
+      "date": "2026-12-23",
+      "source": "Joe 的單字表截圖（第二張）",
+      "level": "N2",
+      "words": [
+        {
+          "word": "高所得国",
+          "reading": "こうしょとくこく",
+          "meaning": "高所得國家",
+          "pos": "名",
+          "example": "高所得国でも貧困の問題は残っている。",
+          "exampleMeaning": "即使是高所得國家，貧窮問題依然存在。"
+        },
+        {
+          "word": "負担",
+          "reading": "ふたん",
+          "accent": [
+            0
+          ],
+          "meaning": "負擔",
+          "pos": "名・する",
+          "example": "交通費は会社が負担してくれる。",
+          "exampleMeaning": "交通費由公司負擔。"
+        },
+        {
+          "word": "実態",
+          "reading": "じったい",
+          "accent": [
+            0
+          ],
+          "meaning": "實際狀況",
+          "pos": "名",
+          "example": "アンケートで若者の働き方の実態を調べた。",
+          "exampleMeaning": "用問卷調查了年輕人工作方式的實際狀況。"
+        },
+        {
+          "word": "給付金",
+          "reading": "きゅうふきん",
+          "meaning": "補助金、給付金",
+          "pos": "名",
+          "example": "子育て世帯に給付金が支給された。",
+          "exampleMeaning": "有養育小孩的家庭領到了補助金。"
+        },
+        {
+          "word": "家計",
+          "reading": "かけい",
+          "accent": [
+            0
+          ],
+          "meaning": "家庭收支",
+          "pos": "名",
+          "example": "物価が上がって家計が苦しくなった。",
+          "exampleMeaning": "物價上漲，家庭收支變得吃緊。"
+        },
+        {
+          "word": "再分配",
+          "reading": "さいぶんぱい",
+          "meaning": "重分配（再分配前の所得＝領補助前的所得）",
+          "pos": "名・する",
+          "example": "税金は所得の再分配の役割を持っている。",
+          "exampleMeaning": "稅金具有所得重分配的作用。"
+        },
+        {
+          "word": "減少",
+          "reading": "げんしょう",
+          "accent": [
+            0
+          ],
+          "meaning": "減少",
+          "pos": "名・する",
+          "example": "この町の人口は年々減少している。",
+          "exampleMeaning": "這個城鎮的人口逐年減少。"
+        },
+        {
+          "word": "僅か",
+          "reading": "わずか",
+          "accent": [
+            1
+          ],
+          "meaning": "僅僅、只有",
+          "pos": "名・ナ形・副",
+          "example": "駅から僅か五分で着く。",
+          "exampleMeaning": "從車站只要五分鐘就到。"
+        },
+        {
+          "word": "率",
+          "reading": "りつ",
+          "accent": [
+            1
+          ],
+          "meaning": "比率",
+          "pos": "名",
+          "example": "今年の試験の合格率は三割だった。",
+          "exampleMeaning": "今年考試的合格率是三成。"
+        },
+        {
+          "word": "浮き彫りになる",
+          "reading": "うきぼりになる",
+          "meaning": "凸顯出來",
+          "pos": "慣用句",
+          "example": "調査で地方の人手不足が浮き彫りになった。",
+          "exampleMeaning": "調查凸顯出地方的人手不足。"
+        },
+        {
+          "word": "企業",
+          "reading": "きぎょう",
+          "accent": [
+            1
+          ],
+          "meaning": "企業",
+          "pos": "名",
+          "example": "大学を出て、大手企業に就職した。",
+          "exampleMeaning": "大學畢業後進了大企業工作。"
+        },
+        {
+          "word": "賃上げ",
+          "reading": "ちんあげ",
+          "accent": [
+            0
+          ],
+          "meaning": "調漲薪資",
+          "pos": "名・する",
+          "example": "春に多くの会社が賃上げを発表した。",
+          "exampleMeaning": "春天很多公司宣布調漲薪資。"
+        },
+        {
+          "word": "賃金",
+          "reading": "ちんぎん",
+          "accent": [
+            1
+          ],
+          "meaning": "工資",
+          "pos": "名",
+          "example": "最低賃金が来月から上がる。",
+          "exampleMeaning": "最低工資下個月開始調漲。"
+        },
+        {
+          "word": "実施",
+          "reading": "じっし",
+          "accent": [
+            0
+          ],
+          "meaning": "實施",
+          "pos": "名・する",
+          "example": "来週、工場で避難訓練を実施する。",
+          "exampleMeaning": "下週工廠會實施避難演練。"
+        },
+        {
+          "word": "物価上昇",
+          "reading": "ぶっかじょうしょう",
+          "meaning": "物價上漲",
+          "pos": "名",
+          "example": "物価上昇が続いて、外食を減らした。",
+          "exampleMeaning": "物價持續上漲，所以減少外食。"
+        },
+        {
+          "word": "勢い",
+          "reading": "いきおい",
+          "accent": [
+            3
+          ],
+          "meaning": "氣勢、勢頭",
+          "pos": "名",
+          "example": "チームは勢いに乗って三連勝した。",
+          "exampleMeaning": "球隊乘勢拿下三連勝。"
+        },
+        {
+          "word": "言い難い",
+          "reading": "いいがたい",
+          "accent": [
+            4
+          ],
+          "meaning": "很難說是…",
+          "pos": "形",
+          "example": "この計画が成功したとは言い難い。",
+          "exampleMeaning": "很難說這個計畫成功了。"
+        },
+        {
+          "word": "家賃",
+          "reading": "やちん",
+          "accent": [
+            1
+          ],
+          "meaning": "房租",
+          "pos": "名",
+          "example": "駅に近いので家賃が少し高い。",
+          "exampleMeaning": "因為離車站近，房租有點貴。"
+        },
+        {
+          "word": "実質的",
+          "reading": "じっしつてき",
+          "accent": [
+            0
+          ],
+          "meaning": "實質上的",
+          "pos": "ナ形",
+          "example": "給料は上がったが、実質的には生活は楽にならない。",
+          "exampleMeaning": "薪水雖然漲了，但實質上生活沒有變輕鬆。"
+        },
+        {
+          "word": "購買力",
+          "reading": "こうばいりょく",
+          "accent": [
+            3
+          ],
+          "meaning": "購買力",
+          "pos": "名",
+          "example": "円安で日本人の購買力が下がった。",
+          "exampleMeaning": "日圓貶值使日本人的購買力下降。"
+        },
+        {
+          "word": "低下",
+          "reading": "ていか",
+          "accent": [
+            0
+          ],
+          "meaning": "下降",
+          "pos": "名・する",
+          "example": "寝不足だと集中力が低下する。",
+          "exampleMeaning": "睡眠不足時專注力會下降。"
+        },
+        {
+          "word": "うかがえる",
+          "reading": "うかがえる",
+          "meaning": "可以看出",
+          "pos": "動",
+          "example": "彼の表情から緊張がうかがえる。",
+          "exampleMeaning": "從他的表情可以看出他很緊張。"
+        }
+      ]
     }
   ]
 }
