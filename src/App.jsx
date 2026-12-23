@@ -165,6 +165,42 @@ function dailyToCards(data, existing, imported) {
   return { fresh, seen, patches };
 }
 
+// ── Import from 字幕翻譯 app ──────────────────────────────────────
+// 字幕翻譯 app 的生詞本會打開 https://joe-gamma-eight.vercel.app/#import=<base64url JSON>
+// JSON: { v:1, source:"字幕翻譯", words:[{word, reading, meaning, pos, level, example, exampleMeaning}] }
+function readImportHash() {
+  const hash = window.location.hash || "";
+  const m = hash.match(/^#import=([A-Za-z0-9_-]+)$/);
+  if (!m) return null;
+  try {
+    const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
+    const json = new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    const data = JSON.parse(json);
+    return Array.isArray(data?.words) ? data : null;
+  } catch { return null; }
+}
+function importToCards(data, existing) {
+  const have = new Set(existing.map(wordKey));
+  const today = localDate();
+  const fresh = []; let dup = 0;
+  (data.words || []).slice(0, 500).forEach((w, i) => {
+    if (!w || !w.word) return;
+    const card = {
+      id: `s${Date.now()}-${i}`,
+      word: String(w.word).slice(0, 60), reading: String(w.reading || w.word).slice(0, 60),
+      accent: [], meaning: String(w.meaning || "").slice(0, 200),
+      pos: mapPos(w.pos), posDetail: String(w.pos || ""),
+      level: /^N[1-5]$/.test(w.level) ? w.level : "N2", image: "",
+      examples: w.example ? [{ ja: String(w.example).slice(0, 300), zh: String(w.exampleMeaning || "").slice(0, 300) }] : [],
+      addedDate: today, source: String(data.source || "字幕翻譯").slice(0, 40),
+    };
+    if (have.has(wordKey(card))) { dup++; return; }
+    have.add(wordKey(card)); fresh.push(card);
+  });
+  return { fresh, dup };
+}
+
 // ── SRS helpers ──────────────────────────────────────────────────
 function srsStatus(w) {
   if (!w.srs) return "new";
@@ -270,6 +306,26 @@ export default function App() {
     const onVis = () => { if (document.visibilityState==="visible") pullDaily(); };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  // ── Import from 字幕翻譯 app (link with #import=...) ─────────────
+  useEffect(() => {
+    const data = readImportHash();
+    if (!window.location.hash.startsWith("#import=")) return;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (!data) { showToast("⚠ 匯入連結讀不到單字"); return; }
+    const { fresh, dup } = importToCards(data, wordsRef.current);
+    if (!fresh.length) { showToast(dup ? `這 ${dup} 個單字已經在單字本裡了` : "⚠ 沒有可以加入的單字"); return; }
+    const preview = fresh.slice(0, 8).map(w => `・${w.word}（${w.reading}）${w.meaning}`).join("\n");
+    const more = fresh.length > 8 ? `\n…還有 ${fresh.length - 8} 個` : "";
+    const dupLine = dup ? `\n（${dup} 個已經有了，會跳過）` : "";
+    if (!window.confirm(`要從字幕翻譯加入 ${fresh.length} 個單字嗎？\n\n${preview}${more}${dupLine}`)) return;
+    setWords(p => {
+      const have = new Set(p.map(wordKey));
+      return [...fresh.filter(w => !have.has(wordKey(w))), ...p];
+    });
+    showToast(`✿ 從字幕翻譯加入了 ${fresh.length} 個單字！`);
+    scheduleAutoBackup();
   }, []);
 
   // ── Theme ──────────────────────────────────────────────────────
