@@ -782,6 +782,194 @@
           "exampleMeaning": "這個房間可以依用途改變大小。"
         }
       ]
+    },
+    {
+      "date": "2026-12-23",
+      "source": "Joe 的截圖（冬天的單字）",
+      "words": [
+        {
+          "word": "厳冬期",
+          "reading": "げんとうき",
+          "accent": [
+            3
+          ],
+          "meaning": "嚴冬時期",
+          "pos": "名",
+          "level": "N1",
+          "example": "厳冬期の北海道は氷点下二十度になることもある。",
+          "exampleMeaning": "嚴冬時期的北海道有時會到零下二十度。"
+        },
+        {
+          "word": "結晶",
+          "reading": "けっしょう",
+          "accent": [
+            0
+          ],
+          "meaning": "結晶",
+          "pos": "名・する",
+          "level": "N2",
+          "example": "雪の結晶を虫眼鏡で見てみた。",
+          "exampleMeaning": "用放大鏡看了雪的結晶。"
+        },
+        {
+          "word": "漂う",
+          "reading": "ただよう",
+          "accent": [
+            3
+          ],
+          "meaning": "飄浮",
+          "pos": "動",
+          "level": "N1",
+          "example": "台所からカレーのにおいが漂ってきた。",
+          "exampleMeaning": "廚房飄來咖哩的香味。"
+        },
+        {
+          "word": "舞い落ちる",
+          "reading": "まいおちる",
+          "accent": [
+            4
+          ],
+          "meaning": "飄落",
+          "pos": "動",
+          "level": "N1",
+          "example": "窓の外で雪がゆっくり舞い落ちている。",
+          "exampleMeaning": "窗外的雪緩緩飄落。"
+        },
+        {
+          "word": "冷え込み",
+          "reading": "ひえこみ",
+          "accent": [
+            0
+          ],
+          "meaning": "驟冷、寒冷",
+          "pos": "名",
+          "level": "N2",
+          "example": "今朝の冷え込みは今年いちばんだった。",
+          "exampleMeaning": "今天早上是今年最冷的一次。"
+        },
+        {
+          "word": "明け方",
+          "reading": "あけがた",
+          "accent": [
+            0
+          ],
+          "meaning": "黎明、清晨",
+          "pos": "名",
+          "level": "N2",
+          "example": "明け方まで仕事をしていて、眠い。",
+          "exampleMeaning": "工作到清晨，好睏。"
+        },
+        {
+          "word": "氷点下",
+          "reading": "ひょうてんか",
+          "accent": [
+            3
+          ],
+          "meaning": "零下",
+          "pos": "名",
+          "level": "N2",
+          "example": "山の上は夜になると氷点下まで下がる。",
+          "exampleMeaning": "山上到了晚上會降到零下。"
+        },
+        {
+          "word": "下回る",
+          "reading": "したまわる",
+          "accent": [
+            4,
+            3
+          ],
+          "meaning": "低於",
+          "pos": "動",
+          "level": "N2",
+          "example": "今月の売り上げは予想を下回った。",
+          "exampleMeaning": "這個月的業績低於預期。"
+        },
+        {
+          "word": "観測",
+          "reading": "かんそく",
+          "accent": [
+            0
+          ],
+          "meaning": "觀測",
+          "pos": "名・する",
+          "level": "N2",
+          "example": "今年初めての雪が観測された。",
+          "exampleMeaning": "觀測到今年的第一場雪。"
+        },
+        {
+          "word": "目立つ",
+          "reading": "めだつ",
+          "accent": [
+            2
+          ],
+          "meaning": "顯眼",
+          "pos": "動",
+          "level": "N2",
+          "example": "赤いコートは雪の中でよく目立つ。",
+          "exampleMeaning": "紅色大衣在雪中很顯眼。"
+        },
+        {
+          "word": "粒",
+          "reading": "つぶ",
+          "accent": [
+            1
+          ],
+          "meaning": "顆粒",
+          "pos": "名",
+          "level": "N2",
+          "example": "大きな雨の粒が窓に当たっている。",
+          "exampleMeaning": "大顆的雨滴打在窗戶上。"
+        },
+        {
+          "word": "光景",
+          "reading": "こうけい",
+          "accent": [
+            0,
+            1
+          ],
+          "meaning": "景象",
+          "pos": "名",
+          "level": "N2",
+          "example": "山の上から見た朝日は忘れられない光景だった。",
+          "exampleMeaning": "在山上看到的日出是難忘的景象。"
+        },
+        {
+          "word": "繊細",
+          "reading": "せんさい",
+          "accent": [
+            0
+          ],
+          "meaning": "細膩",
+          "pos": "名・ナ形",
+          "level": "N1",
+          "example": "この和菓子は見た目がとても繊細だ。",
+          "exampleMeaning": "這個和菓子外觀非常細膩。"
+        },
+        {
+          "word": "想定",
+          "reading": "そうてい",
+          "accent": [
+            0
+          ],
+          "meaning": "設想、預想",
+          "pos": "名・する",
+          "level": "N1",
+          "example": "大雪を想定して、早めに家を出た。",
+          "exampleMeaning": "預想會下大雪，所以提早出門。"
+        },
+        {
+          "word": "防寒",
+          "reading": "ぼうかん",
+          "accent": [
+            0
+          ],
+          "meaning": "防寒",
+          "pos": "名",
+          "level": "N1",
+          "example": "スキーに行くなら防寒対策をしっかりしよう。",
+          "exampleMeaning": "去滑雪的話要做好防寒準備。"
+        }
+      ]
     }
   ]
 }
