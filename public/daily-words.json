@@ -970,6 +970,171 @@
           "exampleMeaning": "去滑雪的話要做好防寒準備。"
         }
       ]
+    },
+    {
+      "date": "2026-12-23",
+      "source": "Joe 的單字表截圖",
+      "level": "N2",
+      "words": [
+        {
+          "word": "寄生虫",
+          "reading": "きせいちゅう",
+          "accent": [
+            0
+          ],
+          "meaning": "寄生蟲",
+          "pos": "名",
+          "example": "生の魚には寄生虫がいることがある。",
+          "exampleMeaning": "生魚裡有時會有寄生蟲。"
+        },
+        {
+          "word": "昇進",
+          "reading": "しょうしん",
+          "accent": [
+            0
+          ],
+          "meaning": "升職",
+          "pos": "名・する",
+          "example": "兄は今年課長に昇進した。",
+          "exampleMeaning": "哥哥今年升上了課長。"
+        },
+        {
+          "word": "休日",
+          "reading": "きゅうじつ",
+          "accent": [
+            0
+          ],
+          "meaning": "休假日",
+          "pos": "名",
+          "example": "休日は家でゆっくり過ごすことが多い。",
+          "exampleMeaning": "假日我大多在家悠閒度過。"
+        },
+        {
+          "word": "取り締まり",
+          "reading": "とりしまり",
+          "accent": [
+            0
+          ],
+          "meaning": "取締、管制",
+          "pos": "名",
+          "example": "年末は飲酒運転の取り締まりが厳しくなる。",
+          "exampleMeaning": "年底酒駕取締會變嚴格。"
+        },
+        {
+          "word": "運転見合わせ",
+          "reading": "うんてんみあわせ",
+          "meaning": "（電車）暫停行駛",
+          "pos": "名",
+          "example": "大雪のため、電車が運転見合わせになった。",
+          "exampleMeaning": "因為大雪，電車暫停行駛了。"
+        },
+        {
+          "word": "炎上騒動",
+          "reading": "えんじょうそうどう",
+          "meaning": "網路炎上風波",
+          "pos": "名",
+          "example": "社長の発言がネットで炎上騒動になった。",
+          "exampleMeaning": "社長的發言在網路上引發炎上風波。"
+        },
+        {
+          "word": "ネットリテラシー",
+          "reading": "ネットリテラシー",
+          "meaning": "網路素養",
+          "pos": "名",
+          "example": "子どもにもネットリテラシーを教える必要がある。",
+          "exampleMeaning": "也有必要教小孩網路素養。"
+        },
+        {
+          "word": "原材料不足",
+          "reading": "げんざいりょうぶそく",
+          "meaning": "原料短缺",
+          "pos": "名",
+          "example": "原材料不足で、工場の生産が遅れている。",
+          "exampleMeaning": "因為原料短缺，工廠的生產延遲了。"
+        },
+        {
+          "word": "ナフサ",
+          "reading": "ナフサ",
+          "accent": [
+            1
+          ],
+          "meaning": "石油腦（化工原料）",
+          "pos": "名",
+          "example": "ナフサはプラスチックの原料になる。",
+          "exampleMeaning": "石油腦是塑膠的原料。"
+        },
+        {
+          "word": "不祥事",
+          "reading": "ふしょうじ",
+          "accent": [
+            2
+          ],
+          "meaning": "醜聞、醜事",
+          "pos": "名",
+          "example": "会社の不祥事がニュースで報道された。",
+          "exampleMeaning": "公司的醜聞被新聞報導了。"
+        },
+        {
+          "word": "幹部",
+          "reading": "かんぶ",
+          "accent": [
+            1
+          ],
+          "meaning": "幹部、高層",
+          "pos": "名",
+          "example": "会社の幹部が集まって会議を開いた。",
+          "exampleMeaning": "公司高層聚集開了會議。"
+        },
+        {
+          "word": "上陸",
+          "reading": "じょうりく",
+          "accent": [
+            0
+          ],
+          "meaning": "（颱風）登陸",
+          "pos": "名・する",
+          "example": "台風が今夜九州に上陸する見込みだ。",
+          "exampleMeaning": "颱風預計今晚登陸九州。"
+        },
+        {
+          "word": "延期",
+          "reading": "えんき",
+          "accent": [
+            0
+          ],
+          "meaning": "延期",
+          "pos": "名・する",
+          "example": "雨で運動会が来週に延期された。",
+          "exampleMeaning": "運動會因為下雨延到下週。"
+        },
+        {
+          "word": "浮気",
+          "reading": "うわき",
+          "accent": [
+            0
+          ],
+          "meaning": "外遇、劈腿",
+          "pos": "名・する",
+          "example": "ドラマの主人公が恋人の浮気に気づいた。",
+          "exampleMeaning": "連續劇的主角發現戀人劈腿了。"
+        },
+        {
+          "word": "驚きに包まれる",
+          "reading": "おどろきにつつまれる",
+          "meaning": "一片震驚",
+          "pos": "慣用句",
+          "example": "突然の発表に、会場は驚きに包まれた。",
+          "exampleMeaning": "突然的宣布讓會場一片震驚。"
+        },
+        {
+          "word": "日本中",
+          "reading": "にほんじゅう",
+          "meaning": "全日本",
+          "pos": "名",
+          "example": "その試合は日本中が注目した。",
+          "exampleMeaning": "那場比賽全日本都在關注。"
+        }
+      ]
     }
   ]
 }
