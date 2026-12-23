@@ -56,6 +56,9 @@ const EMPTY_FORM = {
 const STORAGE_KEY  = "joe-tangocho-words-v1";
 const IMPORTED_KEY = "joe-tangocho-daily-imported-v1";
 const DAILY_URL    = "/daily-words.json";
+const AUTO_KEY     = "joe-tangocho-auto-backup-v1";   // "off" turns auto backup off
+const SYNCED_KEY   = "joe-tangocho-synced-v1";        // set after a backup or restore on this device
+const AUTO_DELAY   = 3000;
 
 function loadWords() {
   try {
@@ -219,6 +222,9 @@ export default function App() {
   const [showQA,       setShowQA]       = useState(false);
   const [driveStatus,  setDriveStatus]  = useState("idle");
   const [googleEmail,  setGoogleEmail]  = useState(GD.signedInEmail);
+  const [autoBackup,   setAutoBackup]   = useState(()=>localStorage.getItem(AUTO_KEY)!=="off");
+  const [needRelogin,  setNeedRelogin]  = useState(false);
+  const autoTimer = useRef(null);
   const [reviewIdx,    setReviewIdx]    = useState(0);
   const [reviewFlip,   setReviewFlip]   = useState(false);
   const nextId = useRef(Math.max(100, ...words.map(w=>typeof w.id==="number"?w.id+1:0)));
@@ -254,6 +260,7 @@ export default function App() {
             return [...fresh.filter(w=>!have.has(wordKey(w))), ...p];
           });
           showToast(`✿ 今天新增了 ${fresh.length} 個單字！`);
+          scheduleAutoBackup();
         }
       } catch {
         // offline or file missing: try again next time
@@ -321,11 +328,13 @@ export default function App() {
     setWords(p=>[{...form, accent:parseAccent(form.accent), id:nextId.current++, examples:filled},...p]);
     setForm(EMPTY_FORM); setShowForm(false); setErrors({});
     showToast("✿ 單字新增成功！");
+    scheduleAutoBackup();
   }
 
   function handleDelete(id) {
     setWords(p=>p.filter(w=>w.id!==id));
     setDelConfirm(null); showToast("已刪除單字");
+    scheduleAutoBackup();
   }
 
   function updateEx(idx, field, val) {
@@ -355,6 +364,8 @@ export default function App() {
     setDriveStatus("saving");
     try {
       await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current});
+      localStorage.setItem(SYNCED_KEY, String(Date.now()));
+      setNeedRelogin(false);
       showToast("☁ 已備份到 Google 雲端硬碟！");
     } catch (e) {
       if (GD.needsSignIn(e)) { goSignIn("backup"); return; }
@@ -372,12 +383,45 @@ export default function App() {
       const when = parsed.savedAt ? new Date(parsed.savedAt).toLocaleString("zh-TW") : "";
       if (!skipConfirm && !window.confirm(`要用雲端備份（${parsed.words.length} 個單字${when?"，"+when:""}）取代目前的單字本嗎？`)) return;
       setWords(parsed.words);
+      localStorage.setItem(SYNCED_KEY, String(Date.now()));
       showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
     } catch (e) {
       if (GD.needsSignIn(e)) { goSignIn("restore"); return; }
       showToast("⚠ 還原失敗");
     }
     finally { setTimeout(()=>setDriveStatus("idle"),2500); }
+  }
+
+  // ── Auto backup ────────────────────────────────────────────────
+  // About 3 s after words are added or deleted, save to Drive in the background.
+  // Only on a device that has backed up or restored once, so a new phone with an
+  // empty deck never overwrites the backup in Drive.
+  function scheduleAutoBackup() {
+    if (localStorage.getItem(AUTO_KEY)==="off" || !GD.isConfigured()) return;
+    if (!localStorage.getItem(SYNCED_KEY)) return;
+    clearTimeout(autoTimer.current);
+    autoTimer.current = setTimeout(runAutoBackup, AUTO_DELAY);
+  }
+
+  async function runAutoBackup() {
+    if (!GD.signedInEmail()) { setNeedRelogin(true); return; }
+    try {
+      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current});
+      localStorage.setItem(SYNCED_KEY, String(Date.now()));
+      setNeedRelogin(false);
+      showToast("☁ 已自動備份");
+    } catch (e) {
+      if (GD.needsSignIn(e)) { setNeedRelogin(true); setGoogleEmail(null); return; }
+      showToast("⚠ 自動備份失敗，下次新增時會再試");
+    }
+  }
+
+  function toggleAutoBackup() {
+    const next = !autoBackup;
+    localStorage.setItem(AUTO_KEY, next?"on":"off");
+    setAutoBackup(next);
+    if (!next) { clearTimeout(autoTimer.current); setNeedRelogin(false); }
+    showToast(next?"已開啟自動備份":"已關閉自動備份");
   }
 
   function handleGoogleButton() {
@@ -417,6 +461,15 @@ export default function App() {
   return (
     <div style={{fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",minHeight:"100vh",background:T.bg,padding:"0 0 60px",transition:"background .3s"}}>
       <style>{CSS}</style>
+
+      {/* Auto backup needs Google sign-in again */}
+      {needRelogin && autoBackup && (
+        <div style={{position:"fixed",bottom:20,left:"50%",transform:"translateX(-50%)",background:T.modalBg,border:"1px solid #93C5FD",borderRadius:18,padding:"10px 14px",fontSize:13,color:dark?"#93C5FD":"#1E3A8A",boxShadow:"0 4px 24px rgba(59,130,246,.15)",zIndex:998,fontFamily:"sans-serif",display:"flex",gap:10,alignItems:"center",maxWidth:"92vw"}}>
+          <span>Google 登入過期了，自動備份還沒存</span>
+          <button onClick={()=>goSignIn("backup")} style={{background:"#3B82F6",color:"#fff",border:"none",borderRadius:10,padding:"6px 12px",fontSize:12,cursor:"pointer",whiteSpace:"nowrap"}}>重新登入</button>
+          <button onClick={()=>setNeedRelogin(false)} style={{background:"none",border:"none",color:"inherit",cursor:"pointer",fontSize:14}}>✕</button>
+        </div>
+      )}
 
       {/* Toast */}
       {toast && (
@@ -459,6 +512,7 @@ export default function App() {
                 ]},
                 {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
                   {q:"如何備份？",a:"先點「G 登入 Google」，再點「☁ 備份」，資料會存到 Google 雲端硬碟的 joe_tangocho_backup.json。之後每次備份都會更新同一個檔案。"},
+                  {q:"自動備份怎麼運作？",a:"新增或刪除單字、或 App 自動加入每日單字後，大約 3 秒會自動存到 Google 雲端硬碟。這支手機要先手動按過一次「☁ 備份」或「↓ 還原」才會開始自動備份。Google 登入大約一小時會過期，過期時下方會跳出「重新登入」。可以用「⟳ 自動備份」開關。"},
                   {q:"如何換手機同步？",a:"舊機按「☁ 備份」→ 新機登入同一個 Google 帳號 → 按「↓ 還原」。"},
                 ]},
               ].map(sec=>(
@@ -505,6 +559,10 @@ export default function App() {
             <button onClick={()=>handleRestore()} disabled={driveStatus!=="idle"}
               style={{background:dark?"#14532D":"#fff",border:"1px solid #86EFAC",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#86EFAC":"#166534",fontFamily:"sans-serif",opacity:driveStatus==="restoring"?.6:1}}>
               ↓ {driveStatus==="restoring"?"還原中…":"還原"}
+            </button>
+            <button onClick={toggleAutoBackup}
+              style={{background:dark?"#2E2E2E":"#fff",border:`1px solid ${autoBackup?"#93C5FD":(dark?"#444":"#E5E7EB")}`,borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:autoBackup?(dark?"#93C5FD":"#1E3A8A"):(dark?"#888":"#6B7280"),fontFamily:"sans-serif"}}>
+              ⟳ 自動備份：{autoBackup?"開":"關"}
             </button>
             <button onClick={()=>setShowQA(true)}
               style={{background:dark?"#2E2E2E":"#fff",border:"1px solid #C4B5FD",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#C4B5FD":"#4C1D95",fontFamily:"sans-serif"}}>
