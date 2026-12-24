@@ -59,6 +59,13 @@ const DAILY_URL    = "/daily-words.json";
 const AUTO_KEY     = "joe-tangocho-auto-backup-v1";   // "off" turns auto backup off
 const SYNCED_KEY   = "joe-tangocho-synced-v1";        // set after a backup or restore on this device
 const AUTO_DELAY   = 3000;
+// Added dates are shown only for words added from this day on (Joe's choice).
+const DATES_FROM   = "2026-12-25";
+function addedDateOf(w) {
+  if (w.createdAt) return w.createdAt;
+  if (w.addedDate && w.addedDate >= DATES_FROM) return w.addedDate;
+  return "";
+}
 
 function loadWords() {
   try {
@@ -157,7 +164,7 @@ function dailyToCards(data, existing, imported) {
         word:w.word, reading:w.reading, accent, meaning:w.meaning||"",
         pos:mapPos(w.pos), posDetail:w.pos||"", level:w.level||b.level||"N2", image:"",
         examples:w.example ? [{ja:w.example, zh:w.exampleMeaning||""}] : [],
-        addedDate:b.date,
+        addedDate:b.date, createdAt:localDate(),
       });
     }
   }
@@ -252,6 +259,7 @@ export default function App() {
   const [errors,       setErrors]       = useState({});
   const [flipped,      setFlipped]      = useState({});
   const [delConfirm,   setDelConfirm]   = useState(null);
+  const [noteEdit,     setNoteEdit]     = useState(null);   // {id, word, text}
   const [toast,        setToast]        = useState(null);
   const [speaking,     setSpeaking]     = useState(null);
   const [dark,         setDark]         = useState(false);
@@ -381,9 +389,18 @@ export default function App() {
   function handleAdd() {
     if (!validate()) return;
     const filled = form.examples.filter(e=>e.ja.trim());
-    setWords(p=>[{...form, accent:parseAccent(form.accent), id:nextId.current++, examples:filled},...p]);
+    setWords(p=>[{...form, accent:parseAccent(form.accent), id:nextId.current++, examples:filled, createdAt:localDate()},...p]);
     setForm(EMPTY_FORM); setShowForm(false); setErrors({});
     showToast("✿ 單字新增成功！");
+    scheduleAutoBackup();
+  }
+
+  function saveNote() {
+    if (!noteEdit) return;
+    const text = noteEdit.text.trim();
+    setWords(p=>p.map(w=>w.id===noteEdit.id ? {...w, note:text} : w));
+    setNoteEdit(null);
+    showToast(text ? "📝 注記已儲存" : "已清除注記");
     scheduleAutoBackup();
   }
 
@@ -527,6 +544,22 @@ export default function App() {
         </div>
       )}
 
+      {/* Note editor */}
+      {noteEdit && (
+        <div onClick={()=>setNoteEdit(null)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,.35)",zIndex:997,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
+          <div onClick={e=>e.stopPropagation()} style={{background:T.modalBg,borderRadius:20,padding:18,width:"100%",maxWidth:380,boxShadow:"0 8px 32px rgba(0,0,0,.2)",fontFamily:"sans-serif"}}>
+            <div style={{fontSize:15,fontWeight:700,color:dark?"#F9A8D4":"#831843",marginBottom:10}}>📝 {noteEdit.word} 的注記</div>
+            <textarea autoFocus value={noteEdit.text} onChange={e=>setNoteEdit(n=>({...n,text:e.target.value}))} rows={5}
+              placeholder="例如：容易和○○搞混、在哪裡看到的、自己的例句…"
+              style={{width:"100%",boxSizing:"border-box",borderRadius:12,border:`1px solid ${dark?"#444":"#F9A8D4"}`,padding:10,fontSize:14,background:dark?"#111":"#fff",color:T.text,resize:"vertical",fontFamily:"sans-serif"}}/>
+            <div style={{display:"flex",gap:8,marginTop:12,justifyContent:"flex-end"}}>
+              <button onClick={()=>setNoteEdit(null)} style={{background:"none",border:`1px solid ${dark?"#444":"#E5E7EB"}`,borderRadius:12,padding:"8px 16px",fontSize:13,cursor:"pointer",color:T.textSub}}>取消</button>
+              <button onClick={saveNote} style={{background:"#EC4899",color:"#fff",border:"none",borderRadius:12,padding:"8px 16px",fontSize:13,cursor:"pointer",fontWeight:600}}>儲存</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Toast */}
       {toast && (
         <div style={{position:"fixed",top:24,left:"50%",transform:"translateX(-50%)",background:T.modalBg,border:"1px solid #F9A8D4",borderRadius:24,padding:"10px 24px",fontSize:14,color:"#9D174D",boxShadow:"0 4px 24px rgba(236,72,153,.15)",zIndex:999,fontFamily:"sans-serif",whiteSpace:"nowrap"}}>
@@ -563,6 +596,7 @@ export default function App() {
                 ]},
                 {cat:"📅 每日單字",color:"#22C55E",bg:dark?"#0A1F12":"#F0FDF4",border:dark?"#1A4A2A":"#86EFAC",items:[
                   {q:"每日單字怎麼來？",a:"每天打開 App 時，會自動加入當天準備好的新單字，放在單字本最前面，並出現在「今日複習」。"},
+                  {q:"注記和新增日期在哪裡？",a:"單字卡正面右下角按「📝 加注記」可以寫自己的筆記，正反面都會顯示，也會一起自動備份。卡片下方會顯示新增日期，從 2026-12-25 開始加入的單字才有日期。"},
                   {q:"怎麼練手寫？",a:"點上方「✍ 手寫」，看讀音和中文意思，用手指在框裡寫出漢字，按「對答案」會給形狀相似度分數（0 到 100），並把正確寫法疊在你寫的字上，再自己按寫對或寫錯。分數只比對形狀，不判斷筆順，全部在手機上計算。「描字模式」會先顯示淡淡的字讓你照著描。手寫練習不會改變複習進度。"},
                   {q:"怎麼用錄音模式？",a:"在「今日複習」按「🎤 唸唸看」念出單字，App 會用瀏覽器的語音辨識判斷念的是不是這個字，也可以按「▶ 我的錄音」聽自己的聲音，再跟 🔊 標準音比較。語音辨識聽不出重音高低；同音字（例如 応える／答える）可能被判錯。"},
                   {q:"讀音上的線條是什麼？",a:"是重音（アクセント）：線條在上面的假名念高音，在下面的念低音，直線轉折的地方就是音調升降。有兩組讀音代表兩種念法都可以。"},
@@ -797,9 +831,15 @@ export default function App() {
                               </div>
                             </div>
                             <div style={{display:"flex",justifyContent:"space-between",marginTop:8}}>
-                              <span style={{fontSize:10,color:T.textMuted,fontFamily:"sans-serif"}}>{word.examples.length} 句例文{word.image?" · 🖼":""}</span>
-                              <span style={{fontSize:10,color:T.textMuted,fontFamily:"sans-serif"}}>點擊翻面 →</span>
+                              <span style={{fontSize:10,color:T.textMuted,fontFamily:"sans-serif"}}>{addedDateOf(word)?`新增 ${addedDateOf(word)}`:`${word.examples.length} 句例文`}{word.image?" · 🖼":""}</span>
+                              <button onClick={e=>{e.stopPropagation();setNoteEdit({id:word.id,word:word.word,text:word.note||""});}}
+                                style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:word.note?c.dot:T.textMuted,fontFamily:"sans-serif",padding:0}}>
+                                📝 {word.note?"注記":"加注記"}
+                              </button>
                             </div>
+                            {word.note && (
+                              <div style={{marginTop:6,fontSize:11,color:dark?"#CCC":"#4B5563",fontFamily:"sans-serif",background:dark?"rgba(255,255,255,.06)":"#F9FAFB",borderRadius:8,padding:"5px 8px",maxHeight:44,overflow:"hidden",whiteSpace:"pre-wrap"}}>{word.note}</div>
+                            )}
                           </div>
                         </div>
 
@@ -836,7 +876,10 @@ export default function App() {
                                 </div>
                               ))}
                             </div>
-                            <div style={{textAlign:"right",fontSize:9,color:c.text,opacity:.4,marginTop:5,flexShrink:0,fontFamily:"sans-serif"}}>← 點擊翻回</div>
+                            {word.note && (
+                              <div style={{flexShrink:0,marginTop:6,fontSize:11,color:dark?"#DDD":"#374151",fontFamily:"sans-serif",background:dark?"rgba(255,255,255,.07)":"rgba(255,255,255,.72)",borderRadius:9,padding:"6px 9px",whiteSpace:"pre-wrap",maxHeight:60,overflowY:"auto"}}>📝 {word.note}</div>
+                            )}
+                            <div style={{textAlign:"right",fontSize:9,color:c.text,opacity:.4,marginTop:5,flexShrink:0,fontFamily:"sans-serif"}}>{addedDateOf(word)?`新增 ${addedDateOf(word)}　`:""}← 點擊翻回</div>
                           </div>
                         </div>
                       </div>
