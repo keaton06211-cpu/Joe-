@@ -1617,6 +1617,346 @@
           "exampleMeaning": "年輕世代肩負著公司的未來。"
         }
       ]
+    },
+    {
+      "date": "2026-12-25",
+      "source": "Joe 的單字書 第4章 交通 p.92-95",
+      "level": "N2",
+      "words": [
+        {
+          "no": 452,
+          "word": "行き先",
+          "reading": "いきさき",
+          "accent": [
+            0
+          ],
+          "meaning": "目的地、終點站（也念ゆきさき）",
+          "pos": "名",
+          "example": "出かけるときは家族に行き先を伝える。",
+          "exampleMeaning": "出門時會告訴家人要去哪裡。"
+        },
+        {
+          "no": 453,
+          "word": "方面",
+          "reading": "ほうめん",
+          "accent": [
+            3
+          ],
+          "meaning": "開往、方向",
+          "pos": "名",
+          "example": "大阪方面へ行くバスは三番乗り場から出る。",
+          "exampleMeaning": "往大阪方向的公車從三號乘車處發車。"
+        },
+        {
+          "no": 454,
+          "word": "行き帰り",
+          "reading": "いきかえり",
+          "accent": [
+            0
+          ],
+          "meaning": "往返（也念ゆきかえり）",
+          "pos": "名",
+          "example": "会社の行き帰りに日本語のポッドキャストを聞く。",
+          "exampleMeaning": "上下班途中會聽日語 Podcast。"
+        },
+        {
+          "no": 455,
+          "word": "横断",
+          "reading": "おうだん",
+          "accent": [
+            0
+          ],
+          "meaning": "穿越",
+          "pos": "名・する",
+          "example": "子どもたちが手を上げて道路を横断した。",
+          "exampleMeaning": "孩子們舉著手過了馬路。"
+        },
+        {
+          "no": 456,
+          "word": "通行",
+          "reading": "つうこう",
+          "accent": [
+            0
+          ],
+          "meaning": "通行",
+          "pos": "名・する",
+          "example": "工事のため、この橋は今週通行できない。",
+          "exampleMeaning": "因為施工，這座橋這週無法通行。"
+        },
+        {
+          "no": 457,
+          "word": "歩行者",
+          "reading": "ほこうしゃ",
+          "accent": [
+            2
+          ],
+          "meaning": "行人",
+          "pos": "名",
+          "example": "日曜日、この通りは歩行者天国になる。",
+          "exampleMeaning": "星期天這條街會變成行人徒步區。"
+        },
+        {
+          "no": 458,
+          "word": "絶えず",
+          "reading": "たえず",
+          "accent": [
+            1
+          ],
+          "meaning": "不斷",
+          "pos": "副",
+          "example": "工場の機械は絶えず点検が必要だ。",
+          "exampleMeaning": "工廠的機器需要不斷檢查。"
+        },
+        {
+          "no": 459,
+          "word": "手段",
+          "reading": "しゅだん",
+          "accent": [
+            1
+          ],
+          "meaning": "方式、手段",
+          "pos": "名",
+          "example": "目的のためには手段を選ばない人もいる。",
+          "exampleMeaning": "也有人為了目的不擇手段。"
+        },
+        {
+          "no": 460,
+          "word": "公共",
+          "reading": "こうきょう",
+          "accent": [
+            0
+          ],
+          "meaning": "公共",
+          "pos": "名",
+          "example": "公共の場所では静かにしましょう。",
+          "exampleMeaning": "在公共場所請保持安靜。"
+        },
+        {
+          "no": 461,
+          "word": "運賃",
+          "reading": "うんちん",
+          "accent": [
+            1
+          ],
+          "meaning": "交通費、運費",
+          "pos": "名",
+          "example": "来月からタクシーの運賃が上がる。",
+          "exampleMeaning": "計程車車資下個月開始調漲。"
+        },
+        {
+          "no": 462,
+          "word": "つかまる",
+          "reading": "つかまる",
+          "accent": [
+            0
+          ],
+          "meaning": "抓住",
+          "pos": "動",
+          "example": "ブランコから落ちないように、しっかりつかまって。",
+          "exampleMeaning": "抓緊一點，別從鞦韆上掉下來。"
+        },
+        {
+          "no": 463,
+          "word": "アナウンス",
+          "reading": "アナウンス",
+          "accent": [
+            3,
+            2
+          ],
+          "meaning": "播音、廣播",
+          "pos": "名・する",
+          "example": "空港のアナウンスで搭乗口の変更を知った。",
+          "exampleMeaning": "聽機場廣播才知道登機門換了。"
+        },
+        {
+          "no": 464,
+          "word": "見合わせる",
+          "reading": "みあわせる",
+          "accent": [
+            0,
+            4
+          ],
+          "meaning": "暫停",
+          "pos": "動",
+          "example": "台風のため、多くの便が運航を見合わせている。",
+          "exampleMeaning": "因為颱風，很多航班暫停飛行。"
+        },
+        {
+          "no": 465,
+          "word": "乱れる",
+          "reading": "みだれる",
+          "accent": [
+            3
+          ],
+          "meaning": "雜亂、失序",
+          "pos": "動",
+          "example": "強い風で髪が乱れてしまった。",
+          "exampleMeaning": "強風把頭髮吹亂了。"
+        },
+        {
+          "no": 466,
+          "word": "再開",
+          "reading": "さいかい",
+          "accent": [
+            0
+          ],
+          "meaning": "重新開始、恢復運行",
+          "pos": "名・する",
+          "example": "休憩のあと、会議が再開された。",
+          "exampleMeaning": "休息過後，會議重新開始了。"
+        },
+        {
+          "no": 467,
+          "word": "ICカード",
+          "reading": "アイシーカード",
+          "accent": [
+            5
+          ],
+          "meaning": "電子票證",
+          "pos": "名",
+          "example": "コンビニの支払いもICカードでできる。",
+          "exampleMeaning": "在便利商店也能用電子票證付款。"
+        },
+        {
+          "no": 468,
+          "word": "免許",
+          "reading": "めんきょ",
+          "accent": [
+            1
+          ],
+          "meaning": "駕照、許可證",
+          "pos": "名",
+          "example": "来年バイクの免許を取るつもりだ。",
+          "exampleMeaning": "我打算明年考機車駕照。"
+        },
+        {
+          "no": 469,
+          "word": "左右",
+          "reading": "さゆう",
+          "accent": [
+            1
+          ],
+          "meaning": "左右",
+          "pos": "名・する",
+          "example": "部屋の左右に本棚を置いた。",
+          "exampleMeaning": "在房間左右兩邊放了書架。"
+        },
+        {
+          "no": 470,
+          "word": "直線",
+          "reading": "ちょくせん",
+          "accent": [
+            0
+          ],
+          "meaning": "直線",
+          "pos": "名",
+          "example": "定規を使って、まっすぐな直線を引いた。",
+          "exampleMeaning": "用尺畫了一條筆直的直線。"
+        },
+        {
+          "no": 471,
+          "word": "なだらか",
+          "reading": "なだらか",
+          "meaning": "平緩",
+          "pos": "ナ形",
+          "example": "なだらかな丘の上に牛が何頭もいる。",
+          "exampleMeaning": "平緩的山丘上有好幾頭牛。"
+        },
+        {
+          "no": 472,
+          "word": "間隔",
+          "reading": "かんかく",
+          "accent": [
+            0
+          ],
+          "meaning": "間距、間隔",
+          "pos": "名",
+          "example": "このバスは十五分間隔で走っている。",
+          "exampleMeaning": "這班公車每隔十五分鐘一班。"
+        },
+        {
+          "no": 473,
+          "word": "スムーズ",
+          "reading": "スムーズ",
+          "accent": [
+            2
+          ],
+          "meaning": "平滑、順暢",
+          "pos": "ナ形",
+          "example": "準備のおかげで、作業がスムーズに進んだ。",
+          "exampleMeaning": "多虧有準備，作業進行得很順利。"
+        },
+        {
+          "no": 474,
+          "word": "指す",
+          "reading": "さす",
+          "accent": [
+            1
+          ],
+          "meaning": "指",
+          "pos": "動",
+          "example": "時計の針が十二時を指している。",
+          "exampleMeaning": "時鐘的指針指著十二點。"
+        },
+        {
+          "no": 475,
+          "word": "のろのろ",
+          "reading": "のろのろ",
+          "accent": [
+            1
+          ],
+          "meaning": "緩慢",
+          "pos": "ナ形・副・する",
+          "example": "渋滞で車がのろのろと進んでいる。",
+          "exampleMeaning": "因為塞車，車子緩慢地前進。"
+        },
+        {
+          "no": 476,
+          "word": "ぐるぐる",
+          "reading": "ぐるぐる",
+          "accent": [
+            1
+          ],
+          "meaning": "團團轉",
+          "pos": "副",
+          "example": "犬がしっぽを追いかけてぐるぐる回っている。",
+          "exampleMeaning": "狗追著尾巴團團轉。"
+        },
+        {
+          "no": 477,
+          "word": "パンク",
+          "reading": "パンク",
+          "accent": [
+            0,
+            1
+          ],
+          "meaning": "爆胎",
+          "pos": "名・する",
+          "example": "自転車のタイヤがパンクして、押して帰った。",
+          "exampleMeaning": "腳踏車爆胎了，只好牽著回家。"
+        },
+        {
+          "no": 478,
+          "word": "慎重",
+          "reading": "しんちょう",
+          "accent": [
+            0
+          ],
+          "meaning": "慎重、小心",
+          "pos": "ナ形",
+          "example": "大事な契約なので、慎重に読んでからサインした。",
+          "exampleMeaning": "因為是重要的合約，仔細讀過才簽名。"
+        },
+        {
+          "no": 479,
+          "word": "気を抜く",
+          "reading": "きをぬく",
+          "meaning": "疏忽",
+          "pos": "慣用句",
+          "example": "試験が終わるまで気を抜かないようにしよう。",
+          "exampleMeaning": "考試結束前都不要鬆懈。"
+        }
+      ]
     }
   ]
 }
