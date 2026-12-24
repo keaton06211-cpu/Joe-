@@ -1366,6 +1366,257 @@
           "exampleMeaning": "從他的表情可以看出他很緊張。"
         }
       ]
+    },
+    {
+      "date": "2026-12-24",
+      "source": "Joe 的單字書 第4章 ふるさと p.88-90",
+      "level": "N2",
+      "words": [
+        {
+          "no": 432,
+          "word": "故郷",
+          "reading": "こきょう",
+          "accent": [
+            1
+          ],
+          "meaning": "故鄉",
+          "pos": "名",
+          "example": "年に一度は故郷に帰るようにしている。",
+          "exampleMeaning": "我盡量每年回故鄉一次。"
+        },
+        {
+          "no": 433,
+          "word": "地元",
+          "reading": "じもと",
+          "accent": [
+            0,
+            3
+          ],
+          "meaning": "當地、本地",
+          "pos": "名",
+          "example": "地元の野菜を使った料理が人気だ。",
+          "exampleMeaning": "用當地蔬菜做的料理很受歡迎。"
+        },
+        {
+          "no": 434,
+          "word": "離れる",
+          "reading": "はなれる",
+          "accent": [
+            3
+          ],
+          "meaning": "①離開 ②距離遠",
+          "pos": "動",
+          "example": "仕事のために家族と離れて暮らしている。",
+          "exampleMeaning": "為了工作和家人分開生活。"
+        },
+        {
+          "no": 435,
+          "word": "つかむ",
+          "reading": "つかむ",
+          "accent": [
+            2
+          ],
+          "meaning": "①掌握 ②抓住",
+          "pos": "動",
+          "example": "転ばないように手すりをしっかりつかんだ。",
+          "exampleMeaning": "為了不跌倒，我緊緊抓住扶手。"
+        },
+        {
+          "no": 436,
+          "word": "帰省",
+          "reading": "きせい",
+          "accent": [
+            0
+          ],
+          "meaning": "返鄉、回老家",
+          "pos": "名・する",
+          "example": "お正月は新幹線で実家に帰省する。",
+          "exampleMeaning": "過年會搭新幹線回老家。"
+        },
+        {
+          "no": 437,
+          "word": "アクセス",
+          "reading": "アクセス",
+          "accent": [
+            1
+          ],
+          "meaning": "①交通 ②連結（網路）",
+          "pos": "名・する",
+          "example": "このホテルは空港へのアクセスが便利だ。",
+          "exampleMeaning": "這家飯店到機場的交通很方便。"
+        },
+        {
+          "no": 438,
+          "word": "改善",
+          "reading": "かいぜん",
+          "accent": [
+            0
+          ],
+          "meaning": "改善",
+          "pos": "名・する",
+          "example": "作業の手順を見直して、効率を改善した。",
+          "exampleMeaning": "重新檢視作業流程，改善了效率。"
+        },
+        {
+          "no": 439,
+          "word": "行事",
+          "reading": "ぎょうじ",
+          "accent": [
+            1,
+            0
+          ],
+          "meaning": "例行活動、儀式",
+          "pos": "名",
+          "example": "学校では秋にいろいろな行事がある。",
+          "exampleMeaning": "學校在秋天有各種活動。"
+        },
+        {
+          "no": 440,
+          "word": "はるか",
+          "reading": "はるか",
+          "accent": [
+            1
+          ],
+          "meaning": "遙遠、很久以前",
+          "pos": "ナ形・副",
+          "example": "山の上から、はるか遠くに海が見えた。",
+          "exampleMeaning": "從山上可以看到遙遠的大海。"
+        },
+        {
+          "no": 441,
+          "word": "誇り",
+          "reading": "ほこり",
+          "accent": [
+            0
+          ],
+          "meaning": "驕傲、榮耀",
+          "pos": "名",
+          "example": "父は自分の仕事に誇りを持っている。",
+          "exampleMeaning": "爸爸對自己的工作感到驕傲。"
+        },
+        {
+          "no": 442,
+          "word": "載る",
+          "reading": "のる",
+          "accent": [
+            0
+          ],
+          "meaning": "刊登",
+          "pos": "動",
+          "example": "この店はガイドブックにも載っている。",
+          "exampleMeaning": "這家店連旅遊指南上都有刊登。"
+        },
+        {
+          "no": 443,
+          "word": "宣伝",
+          "reading": "せんでん",
+          "accent": [
+            0
+          ],
+          "meaning": "宣傳",
+          "pos": "名・する",
+          "example": "新しい商品をSNSで宣伝している。",
+          "exampleMeaning": "在社群網站上宣傳新商品。"
+        },
+        {
+          "no": 444,
+          "word": "作成",
+          "reading": "さくせい",
+          "accent": [
+            0
+          ],
+          "meaning": "製作",
+          "pos": "名・する",
+          "example": "会議の資料を作成するのに二時間かかった。",
+          "exampleMeaning": "製作會議資料花了兩個小時。"
+        },
+        {
+          "no": 445,
+          "word": "見慣れる",
+          "reading": "みなれる",
+          "accent": [
+            0,
+            3
+          ],
+          "meaning": "熟悉、看慣",
+          "pos": "動",
+          "example": "毎日通る道なので、もう見慣れた景色だ。",
+          "exampleMeaning": "每天走的路，已經是看慣的景色了。"
+        },
+        {
+          "no": 446,
+          "word": "近郊",
+          "reading": "きんこう",
+          "accent": [
+            0
+          ],
+          "meaning": "近郊",
+          "pos": "名",
+          "example": "週末は都市の近郊でキャンプをした。",
+          "exampleMeaning": "週末在城市近郊露營。"
+        },
+        {
+          "no": 447,
+          "word": "描く",
+          "reading": "えがく",
+          "accent": [
+            2
+          ],
+          "meaning": "描繪、畫",
+          "pos": "動",
+          "example": "子どもたちが将来の夢を絵に描いた。",
+          "exampleMeaning": "孩子們把未來的夢想畫成了圖。"
+        },
+        {
+          "no": 448,
+          "word": "若者",
+          "reading": "わかもの",
+          "accent": [
+            0
+          ],
+          "meaning": "年輕人",
+          "pos": "名",
+          "example": "この町は若者が集まる店が多い。",
+          "exampleMeaning": "這個城鎮有很多年輕人聚集的店。"
+        },
+        {
+          "no": 449,
+          "word": "Uターン",
+          "reading": "ユーターン",
+          "accent": [
+            3
+          ],
+          "meaning": "①返鄉 ②迴轉、掉頭",
+          "pos": "名・する",
+          "example": "道を間違えたので、車をUターンさせた。",
+          "exampleMeaning": "走錯路了，所以把車掉頭。"
+        },
+        {
+          "no": 450,
+          "word": "行き来",
+          "reading": "いきき",
+          "accent": [
+            2,
+            0
+          ],
+          "meaning": "往返（也念ゆきき）",
+          "pos": "名・する",
+          "example": "二つの島は船で行き来できる。",
+          "exampleMeaning": "兩座島之間可以搭船往返。"
+        },
+        {
+          "no": 451,
+          "word": "担う",
+          "reading": "になう",
+          "accent": [
+            2
+          ],
+          "meaning": "扛起、肩負",
+          "pos": "動",
+          "example": "若い世代が会社の未来を担っている。",
+          "exampleMeaning": "年輕世代肩負著公司的未來。"
+        }
+      ]
     }
   ]
 }
