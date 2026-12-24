@@ -563,6 +563,7 @@ export default function App() {
                 ]},
                 {cat:"📅 每日單字",color:"#22C55E",bg:dark?"#0A1F12":"#F0FDF4",border:dark?"#1A4A2A":"#86EFAC",items:[
                   {q:"每日單字怎麼來？",a:"每天打開 App 時，會自動加入當天準備好的新單字，放在單字本最前面，並出現在「今日複習」。"},
+                  {q:"怎麼練手寫？",a:"點上方「✍ 手寫」，看讀音和中文意思，用手指在框裡寫出漢字，按「對答案」會給形狀相似度分數（0 到 100），並把正確寫法疊在你寫的字上，再自己按寫對或寫錯。分數只比對形狀，不判斷筆順，全部在手機上計算。「描字模式」會先顯示淡淡的字讓你照著描。手寫練習不會改變複習進度。"},
                   {q:"怎麼用錄音模式？",a:"在「今日複習」按「🎤 唸唸看」念出單字，App 會用瀏覽器的語音辨識判斷念的是不是這個字，也可以按「▶ 我的錄音」聽自己的聲音，再跟 🔊 標準音比較。語音辨識聽不出重音高低；同音字（例如 応える／答える）可能被判錯。"},
                   {q:"讀音上的線條是什麼？",a:"是重音（アクセント）：線條在上面的假名念高音，在下面的念低音，直線轉折的地方就是音調升降。有兩組讀音代表兩種念法都可以。"},
                   {q:"會不會重複或洗掉進度？",a:"不會。已經有的單字會跳過，複習進度照常保留；刪掉的每日單字也不會再被加回來。"},
@@ -711,7 +712,7 @@ export default function App() {
 
         {/* Tab bar */}
         <div style={{display:"flex",gap:0,marginTop:20,borderRadius:16,overflow:"hidden",border:`1px solid ${dark?"#2E2E2E":"#F9A8D4"}`,width:"fit-content"}}>
-          {[["all","📚 單字本"],["review","🔔 今日複習"+(dueWords.length>0?` (${dueWords.length})`:"")]].map(([key,label])=>(
+          {[["all","📚 單字本"],["review","🔔 今日複習"+(dueWords.length>0?` (${dueWords.length})`:"")],["write","✍ 手寫"]].map(([key,label])=>(
             <button key={key} onClick={()=>{setTab(key);setReviewIdx(0);setReviewFlip(false);}}
               style={{padding:"8px 18px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif",fontWeight:tab===key?700:400,border:"none",transition:"all .2s",
                 background:tab===key?"#EC4899":dark?"#1A1A1A":"#fff",
@@ -730,6 +731,9 @@ export default function App() {
             speak={speak} speakText={speakText} speaking={speaking}
           />
         )}
+
+        {/* Handwriting Tab */}
+        {tab==="write" && <HandwritePanel words={words} dark={dark} T={T} speak={speak} speaking={speaking}/>}
 
         {/* All Words Tab */}
         {tab==="all" && (
@@ -858,6 +862,174 @@ export default function App() {
           ✿ 點擊卡片翻面 · 🔊 朗讀 · 🔔 遺忘曲線複習 · ☁ 備份還原 ✿
         </p>
       </div>
+    </div>
+  );
+}
+
+// ── Handwriting practice ─────────────────────────────────────────
+// Shows the reading and meaning; the user writes the kanji with a finger or mouse,
+// then checks it against the answer and marks it themselves. No auto grading.
+const HAS_KANJI = /[\u4E00-\u9FFF\u3400-\u4DBF々]/;
+// Shape score: crop both the drawing and the font-rendered answer to their ink,
+// scale them into the same small square, thicken a little, and measure overlap
+// both ways (F-score). Only shape is compared; stroke order is not judged.
+const SCORE_SIZE = 48, SCORE_FONT = "bold 160px 'Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif";
+function inkMask(src) {
+  const w = src.width, h = src.height;
+  if (!w || !h) return null;
+  const d = src.getContext("2d").getImageData(0,0,w,h).data;
+  let x0=w, y0=h, x1=-1, y1=-1;
+  for (let y=0; y<h; y++) for (let x=0; x<w; x++) if (d[(y*w+x)*4+3] > 40) {
+    if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y;
+  }
+  if (x1 < 0) return null;
+  const bw=x1-x0+1, bh=y1-y0+1, side=Math.max(bw,bh), N=SCORE_SIZE;
+  const off = document.createElement("canvas"); off.width = off.height = N;
+  const c = off.getContext("2d"), k = (N-4)/side, dw = bw*k, dh = bh*k;
+  c.drawImage(src, x0, y0, bw, bh, (N-dw)/2, (N-dh)/2, dw, dh);
+  const od = c.getImageData(0,0,N,N).data, m = new Uint8Array(N*N);
+  for (let i=0; i<N*N; i++) m[i] = od[i*4+3] > 40 ? 1 : 0;
+  return m;
+}
+function dilate(m, r) {
+  const N = SCORE_SIZE, out = new Uint8Array(N*N);
+  for (let y=0; y<N; y++) for (let x=0; x<N; x++) if (m[y*N+x])
+    for (let dy=-r; dy<=r; dy++) for (let dx=-r; dx<=r; dx++) {
+      const X=x+dx, Y=y+dy; if (X>=0 && Y>=0 && X<N && Y<N) out[Y*N+X] = 1;
+    }
+  return out;
+}
+function glyphCanvas(text) {
+  const cv = document.createElement("canvas"), c = cv.getContext("2d");
+  c.font = SCORE_FONT;
+  cv.width = Math.ceil(c.measureText(text).width) + 40; cv.height = 220;
+  c.font = SCORE_FONT; c.fillStyle = "#000"; c.textBaseline = "middle";
+  c.fillText(text, 20, 110);
+  return cv;
+}
+function shapeScore(drawCanvas, text) {
+  const u = inkMask(drawCanvas); if (!u) return null;
+  const g = inkMask(glyphCanvas(text)); if (!g) return null;
+  const du = dilate(u, 2), dg = dilate(g, 2);
+  let su=0, sg=0, hitU=0, hitG=0;
+  for (let i=0; i<u.length; i++) {
+    if (u[i]) { su++; if (dg[i]) hitU++; }
+    if (g[i]) { sg++; if (du[i]) hitG++; }
+  }
+  if (!su || !sg) return null;
+  const P = hitU/su, R = hitG/sg;
+  return P+R ? Math.round(200*P*R/(P+R)) : 0;
+}
+
+function shuffled(a) { const b=[...a]; for (let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
+
+function HandwritePanel({ words, dark, T, speak, speaking }) {
+  const [order, setOrder] = useState(()=>shuffled(words.filter(w=>HAS_KANJI.test(w.word)).map(w=>w.id)));
+  const [idx, setIdx] = useState(0);
+  const [shown, setShown] = useState(false);
+  const [trace, setTrace] = useState(false);
+  const [score, setScore] = useState({ok:0, ng:0});
+  const [points, setPoints] = useState(null);
+  const canvasRef = useRef(null), boxRef = useRef(null), drawing = useRef(false), last = useRef(null);
+  const ink = dark ? "#F5F5F5" : "#1F2937";
+
+  const byId = Object.fromEntries(words.map(w=>[w.id,w]));
+  const list = order.filter(id=>byId[id]);
+  const word = list[idx] ? byId[list[idx]] : null;
+
+  // Size the canvas to its box (sharp on retina screens).
+  useEffect(() => {
+    const cv = canvasRef.current, box = boxRef.current;
+    if (!cv || !box) return;
+    const fit = () => {
+      const w = box.clientWidth, h = 260, r = window.devicePixelRatio || 1;
+      cv.width = w*r; cv.height = h*r; cv.style.width = w+"px"; cv.style.height = h+"px";
+      const ctx = cv.getContext("2d"); ctx.setTransform(r,0,0,r,0,0);
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 7; ctx.strokeStyle = ink;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [word && word.id, dark]);
+
+  function pos(e) { const r = canvasRef.current.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; }
+  function down(e) { e.preventDefault(); canvasRef.current.setPointerCapture?.(e.pointerId); drawing.current = true; last.current = pos(e);
+    const ctx = canvasRef.current.getContext("2d"); ctx.beginPath(); ctx.arc(last.current.x,last.current.y,3.5,0,Math.PI*2); ctx.fillStyle=ink; ctx.fill(); }
+  function move(e) { if (!drawing.current) return; e.preventDefault(); const p = pos(e); const ctx = canvasRef.current.getContext("2d");
+    ctx.beginPath(); ctx.moveTo(last.current.x,last.current.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last.current = p; }
+  function up() { drawing.current = false; }
+  function clear() { const cv = canvasRef.current; if (cv) cv.getContext("2d").clearRect(0,0,cv.width,cv.height); }
+
+  function check() {
+    let p = null;
+    try { p = shapeScore(canvasRef.current, word.word); } catch {}
+    setPoints(p); setShown(true);
+  }
+  function next(ok) {
+    setScore(s => ok ? {...s, ok:s.ok+1} : {...s, ng:s.ng+1});
+    setShown(false); setPoints(null); clear(); setIdx(i=>i+1);
+  }
+  function restart() { setOrder(shuffled(words.filter(w=>HAS_KANJI.test(w.word)).map(w=>w.id))); setIdx(0); setScore({ok:0,ng:0}); setShown(false); }
+
+  const btn = {border:"none",borderRadius:14,padding:"10px 14px",fontSize:14,cursor:"pointer",fontFamily:"sans-serif",fontWeight:600};
+
+  if (!list.length) return <p style={{textAlign:"center",padding:"60px 0",color:T.textSub,fontFamily:"sans-serif"}}>單字本裡還沒有漢字的單字。</p>;
+  if (!word) return (
+    <div style={{textAlign:"center",padding:"60px 20px",fontFamily:"sans-serif"}}>
+      <div style={{fontSize:48,marginBottom:12}}>✍</div>
+      <p style={{color:T.text,fontSize:16,margin:"0 0 6px"}}>這一輪寫完了</p>
+      <p style={{color:T.textSub,fontSize:13,margin:"0 0 20px"}}>寫對 {score.ok} 個，寫錯 {score.ng} 個</p>
+      <button onClick={restart} style={{...btn,background:"#EC4899",color:"#fff"}}>再練一輪</button>
+    </div>
+  );
+
+  return (
+    <div style={{maxWidth:420,margin:"24px auto 0",fontFamily:"sans-serif"}}>
+      <div style={{display:"flex",justifyContent:"space-between",fontSize:12,color:T.textSub,marginBottom:10}}>
+        <span>{idx+1} / {list.length}</span><span>✓ {score.ok}　✗ {score.ng}</span>
+      </div>
+      <div style={{background:T.surface,border:`1px solid ${dark?"#2E2E2E":"#F9A8D4"}`,borderRadius:20,padding:"14px 16px",textAlign:"center",marginBottom:12}}>
+        <div style={{display:"flex",justifyContent:"center",alignItems:"center",gap:6}}>
+          <PitchReading reading={word.reading} accent={word.accent} color={dark?"#F9A8D4":"#BE185D"} style={{fontSize:22,color:"#EC4899",letterSpacing:1}}/>
+          <button aria-label="朗讀" onClick={()=>speak(word.word,word.reading,word.id)} style={{background:"none",border:"none",cursor:"pointer",fontSize:18,color:speaking===word.id?"#EC4899":(dark?"#666":"#9CA3AF")}}>🔊</button>
+        </div>
+        {word.meaning && <div style={{fontSize:15,fontWeight:600,color:T.text,marginTop:6}}>{word.meaning}</div>}
+        <div style={{fontSize:11,color:T.textMuted,marginTop:4}}>用手指（或滑鼠）寫出漢字</div>
+      </div>
+
+      <div ref={boxRef} style={{position:"relative",background:dark?"#111":"#fff",border:`1px dashed ${dark?"#444":"#F9A8D4"}`,borderRadius:16,overflow:"hidden"}}>
+        {(trace || shown) && (
+          <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none",
+            fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",fontSize:word.word.length>3?64:96,fontWeight:700,
+            color: shown ? (dark?"rgba(249,168,212,.55)":"rgba(236,72,153,.35)") : (dark?"rgba(255,255,255,.12)":"rgba(0,0,0,.08)")}}>
+            {word.word}
+          </div>
+        )}
+        <canvas ref={canvasRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}
+          style={{display:"block",touchAction:"none",position:"relative"}}/>
+      </div>
+
+      <div style={{display:"flex",gap:8,marginTop:10,flexWrap:"wrap"}}>
+        <button onClick={clear} style={{...btn,background:dark?"#2E2E2E":"#F3F4F6",color:T.text}}>清除</button>
+        <button onClick={()=>setTrace(t=>!t)} style={{...btn,background:trace?"#FDF2F8":(dark?"#2E2E2E":"#F3F4F6"),color:trace?"#BE185D":T.text,border:trace?"1px solid #F9A8D4":"none"}}>描字模式：{trace?"開":"關"}</button>
+        {!shown && <button onClick={check} style={{...btn,background:"#EC4899",color:"#fff",marginLeft:"auto"}}>對答案</button>}
+      </div>
+
+      {shown && (
+        <div style={{marginTop:12}}>
+          <div style={{textAlign:"center",marginBottom:6,fontSize:15,fontWeight:700,
+            color: points===null ? T.textSub : points>=80 ? "#16A34A" : points>=60 ? "#F59E0B" : "#EF4444"}}>
+            {points===null ? "還沒有寫字，沒有分數" : `形狀相似度 ${points} 分　${points>=80?"很像！":points>=60?"差不多，再寫工整一點":"再練練看"}`}
+          </div>
+          <div style={{textAlign:"center",fontSize:13,color:T.textSub,marginBottom:8}}>
+            正確寫法：<span style={{fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",fontSize:30,fontWeight:700,color:T.text,marginLeft:6}}>{word.word}</span>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+            <button onClick={()=>next(false)} style={{...btn,background:dark?"#2A1A1A":"#FEF2F2",border:"1.5px solid #FCA5A5",color:"#EF4444"}}>✗ 寫錯了</button>
+            <button onClick={()=>next(true)} style={{...btn,background:dark?"#1A2A1A":"#F0FDF4",border:"1.5px solid #86EFAC",color:"#16A34A"}}>✓ 寫對了</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
