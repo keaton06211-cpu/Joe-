@@ -563,6 +563,7 @@ export default function App() {
                 ]},
                 {cat:"📅 每日單字",color:"#22C55E",bg:dark?"#0A1F12":"#F0FDF4",border:dark?"#1A4A2A":"#86EFAC",items:[
                   {q:"每日單字怎麼來？",a:"每天打開 App 時，會自動加入當天準備好的新單字，放在單字本最前面，並出現在「今日複習」。"},
+                  {q:"怎麼用錄音模式？",a:"在「今日複習」按「🎤 唸唸看」念出單字，App 會用瀏覽器的語音辨識判斷念的是不是這個字，也可以按「▶ 我的錄音」聽自己的聲音，再跟 🔊 標準音比較。語音辨識聽不出重音高低；同音字（例如 応える／答える）可能被判錯。"},
                   {q:"讀音上的線條是什麼？",a:"是重音（アクセント）：線條在上面的假名念高音，在下面的念低音，直線轉折的地方就是音調升降。有兩組讀音代表兩種念法都可以。"},
                   {q:"會不會重複或洗掉進度？",a:"不會。已經有的單字會跳過，複習進度照常保留；刪掉的每日單字也不會再被加回來。"},
                 ]},
@@ -726,6 +727,7 @@ export default function App() {
             dueWords={dueWords} reviewIdx={reviewIdx} setReviewIdx={setReviewIdx}
             reviewFlip={reviewFlip} setReviewFlip={setReviewFlip}
             onAnswer={handleReviewAnswer} dark={dark} T={T}
+            speak={speak} speakText={speakText} speaking={speaking}
           />
         )}
 
@@ -860,8 +862,103 @@ export default function App() {
   );
 }
 
+// ── Pronunciation check ──────────────────────────────────────────
+// Records the user saying the word, runs the browser's own speech recognition
+// (ja-JP) when it has one, and compares what it heard with the word and reading.
+// Speech recognition cannot judge pitch accent, only which word was heard.
+const toHira = (s) => (s||"").replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0)-0x60));
+const normJa = (s) => toHira(s).replace(/[\s、。．.,!！?？「」]/g, "");
+function heardMatches(heard, word) {
+  const w = normJa(word.word), r = normJa(word.reading);
+  return heard.some(h => {
+    const n = normJa(h);
+    return n===w || n===r || (w.length>=2 && n.includes(w)) || (r.length>=2 && n.includes(r));
+  });
+}
+
+function PronounceCheck({ word, dark, T }) {
+  const [status, setStatus] = useState("idle"); // idle | listening | done | nosr | error
+  const [heard, setHeard] = useState([]);
+  const [audioUrl, setAudioUrl] = useState(null);
+  const recRef = useRef(null), mediaRef = useRef(null), timerRef = useRef(null), heardRef = useRef([]);
+
+  useEffect(() => () => {
+    clearTimeout(timerRef.current);
+    try { recRef.current && recRef.current.abort(); } catch {}
+    try { mediaRef.current && mediaRef.current.state==="recording" && mediaRef.current.stop(); } catch {}
+  }, []);
+  useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); }, [audioUrl]);
+
+  function finish(final) {
+    clearTimeout(timerRef.current);
+    try { mediaRef.current && mediaRef.current.state==="recording" && mediaRef.current.stop(); } catch {}
+    setHeard(heardRef.current);
+    setStatus(final);
+  }
+
+  function stop() {
+    try { recRef.current ? recRef.current.stop() : finish("nosr"); } catch { finish("done"); }
+  }
+
+  async function start() {
+    if (status==="listening") { stop(); return; }
+    heardRef.current = []; setHeard([]); setAudioUrl(null);
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    // Recording for playback (optional: some browsers won't share the mic with speech recognition)
+    try {
+      if (navigator.mediaDevices && window.MediaRecorder) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+        const mr = new MediaRecorder(stream); const chunks = [];
+        mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        mr.onstop = () => {
+          stream.getTracks().forEach(t=>t.stop());
+          if (chunks.length) setAudioUrl(URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || "audio/mp4" })));
+        };
+        mr.start(); mediaRef.current = mr;
+      }
+    } catch { mediaRef.current = null; if (!SR) { setStatus("error"); return; } }
+
+    setStatus("listening");
+    if (!SR) { recRef.current = null; timerRef.current = setTimeout(()=>finish("nosr"), 3000); return; }
+    try {
+      const rec = new SR();
+      rec.lang = "ja-JP"; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+      rec.onresult = e => { heardRef.current = Array.from(e.results[0] || []).map(a=>a.transcript); };
+      rec.onerror = () => {};
+      rec.onend = () => finish("done");
+      recRef.current = rec; rec.start();
+      timerRef.current = setTimeout(()=>{ try { rec.stop(); } catch { finish("done"); } }, 6000);
+    } catch { recRef.current = null; timerRef.current = setTimeout(()=>finish("nosr"), 3000); }
+  }
+
+  const ok = status==="done" && heard.length>0 && heardMatches(heard, word);
+  const btn = {border:"none",borderRadius:14,padding:"8px 14px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif"};
+  return (
+    <div style={{marginTop:12,background:T.surface,border:`1px solid ${dark?"#2E2E2E":"#F3F4F6"}`,borderRadius:16,padding:"10px 12px",fontFamily:"sans-serif"}}>
+      <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+        <button onClick={start} style={{...btn,background:status==="listening"?"#EF4444":"#EC4899",color:"#fff",fontWeight:600}}>
+          {status==="listening" ? "● 錄音中…再按一下停止" : "🎤 唸唸看"}
+        </button>
+        {audioUrl && status!=="listening" && (
+          <button onClick={()=>new Audio(audioUrl).play().catch(()=>{})} style={{...btn,background:dark?"#2E2E2E":"#F3F4F6",color:T.text}}>▶ 我的錄音</button>
+        )}
+      </div>
+      {status==="done" && (
+        <p style={{margin:"8px 0 0",fontSize:13,color: heard.length===0 ? T.textSub : ok ? "#16A34A" : "#EF4444"}}>
+          {heard.length===0 ? "沒有聽清楚，再唸一次看看" :
+            ok ? `✓ 讀音正確（聽到「${heard[0]}」）` : `✗ 聽到「${heard[0]}」，再對照 🔊 唸一次`}
+        </p>
+      )}
+      {status==="nosr" && <p style={{margin:"8px 0 0",fontSize:12,color:T.textSub}}>這個瀏覽器不支援語音辨識，只能錄音後自己跟 🔊 比對。</p>}
+      {status==="error" && <p style={{margin:"8px 0 0",fontSize:12,color:"#EF4444"}}>沒有麥克風權限，請在設定裡允許這個網站使用麥克風。</p>}
+      <p style={{margin:"6px 0 0",fontSize:10,color:T.textMuted}}>只判斷念的是不是這個字，聽不出重音高低。</p>
+    </div>
+  );
+}
+
 // ── ReviewPanel ──────────────────────────────────────────────────
-function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewFlip, onAnswer, dark, T }) {
+function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewFlip, onAnswer, dark, T, speak, speakText, speaking }) {
   const done = dueWords.length===0 || reviewIdx>=dueWords.length;
 
   if (done) return (
@@ -882,6 +979,12 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
   const c = LC[word.level];
   const badge = srsBadge(word, dark);
   const stage = word.srs?.stage ?? 0;
+  const Speaker = ({onPress, active, size=18}) => (
+    <button aria-label="朗讀" onClick={e=>{e.stopPropagation();onPress();}}
+      style={{background:"none",border:"none",cursor:"pointer",fontSize:size,lineHeight:1,padding:"2px 4px",
+        color:active?c.dot:(dark?"#666":"#9CA3AF"),
+        animation:active?"pulse .6s ease-in-out infinite alternate":"none"}}>🔊</button>
+  );
 
   return (
     <div style={{maxWidth:400,margin:"24px auto 0"}}>
@@ -900,14 +1003,17 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
           {!reviewFlip ? (
             <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:16}}>
               <span style={{background:badge.bg,color:badge.color,borderRadius:10,padding:"3px 12px",fontSize:11,fontFamily:"sans-serif",fontWeight:600}}>{badge.label}</span>
-              <span style={{fontSize:68,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1}}>{word.word}</span>
+              <div style={{display:"flex",alignItems:"center",gap:6}}>
+                <span style={{fontSize:68,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1}}>{word.word}</span>
+                <Speaker size={22} active={speaking===word.id} onPress={()=>speak(word.word,word.reading,word.id)}/>
+              </div>
               <div style={{color:T.textMuted,fontSize:12,fontFamily:"sans-serif"}}>點擊翻面查看讀音與例句</div>
             </div>
           ) : (
             <div style={{flex:1,display:"flex",flexDirection:"column",gap:12}}>
               <div style={{textAlign:"center"}}>
                 <div style={{fontSize:44,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,marginBottom:6}}>{word.word}</div>
-                <div style={{display:"flex",justifyContent:"center"}}><PitchReading reading={word.reading} accent={word.accent} color={dark?"#F9A8D4":"#BE185D"} style={{fontSize:19,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:1}}/></div>
+                <div style={{display:"flex",justifyContent:"center",alignItems:"center",gap:4}}><PitchReading reading={word.reading} accent={word.accent} color={dark?"#F9A8D4":"#BE185D"} style={{fontSize:19,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:1}}/><Speaker active={speaking===word.id} onPress={()=>speak(word.word,word.reading,word.id)}/></div>
                 {word.meaning && <div style={{fontSize:16,fontWeight:600,color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",marginTop:8}}>{word.meaning}</div>}
                 <div style={{fontSize:12,color:T.textSub,fontFamily:"sans-serif",marginTop:4}}>{word.posDetail||word.pos} · {word.level}</div>
               </div>
@@ -915,7 +1021,10 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
               <div style={{display:"flex",flexDirection:"column",gap:7}}>
                 {word.examples.slice(0,2).map((ex,i)=>(
                   <div key={i} style={{background:dark?"rgba(255,255,255,.06)":c.bg,borderRadius:9,padding:"8px 11px",borderLeft:`3px solid ${c.dot}`}}>
-                    <p style={{fontSize:13,color:dark?"#E5E5E5":"#1F2937",margin:"0 0 2px",lineHeight:1.6}}>{ex.ja}</p>
+                    <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:6}}>
+                      <p style={{fontSize:13,color:dark?"#E5E5E5":"#1F2937",margin:"0 0 2px",lineHeight:1.6,flex:1}}>{ex.ja}</p>
+                      <Speaker size={15} onPress={()=>speakText(ex.ja)}/>
+                    </div>
                     <p style={{fontSize:11,color:T.textSub,margin:0,fontFamily:"sans-serif"}}>{ex.zh}</p>
                   </div>
                 ))}
@@ -924,6 +1033,8 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
           )}
         </div>
       </div>
+
+      <PronounceCheck key={word.id} word={word} dark={dark} T={T}/>
 
       {reviewFlip ? (
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:14}}>
