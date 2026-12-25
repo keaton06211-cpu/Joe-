@@ -1957,6 +1957,278 @@
           "exampleMeaning": "考試結束前都不要鬆懈。"
         }
       ]
+    },
+    {
+      "date": "2026-12-26",
+      "source": "Joe 的單字書 第4章 產業 p.96-98",
+      "level": "N2",
+      "words": [
+        {
+          "no": 480,
+          "word": "生産",
+          "reading": "せいさん",
+          "accent": [
+            0
+          ],
+          "meaning": "生產",
+          "pos": "名・する",
+          "example": "この工場では一日に千台の車を生産している。",
+          "exampleMeaning": "這間工廠一天生產一千輛車。"
+        },
+        {
+          "no": 481,
+          "word": "供給",
+          "reading": "きょうきゅう",
+          "accent": [
+            0
+          ],
+          "meaning": "供給",
+          "pos": "名・する",
+          "example": "台風の影響で、野菜の供給が足りなくなった。",
+          "exampleMeaning": "受颱風影響，蔬菜供應不足了。"
+        },
+        {
+          "no": 482,
+          "word": "栽培",
+          "reading": "さいばい",
+          "accent": [
+            0
+          ],
+          "meaning": "栽種",
+          "pos": "名・する",
+          "example": "祖父は庭でトマトを栽培している。",
+          "exampleMeaning": "爺爺在院子裡種番茄。"
+        },
+        {
+          "no": 483,
+          "word": "農家",
+          "reading": "のうか",
+          "accent": [
+            1
+          ],
+          "meaning": "農家",
+          "pos": "名",
+          "example": "夏休みに農家に泊まって、米作りを手伝った。",
+          "exampleMeaning": "暑假住在農家，幫忙種稻。"
+        },
+        {
+          "no": 484,
+          "word": "作物",
+          "reading": "さくもつ",
+          "accent": [
+            2
+          ],
+          "meaning": "作物",
+          "pos": "名",
+          "example": "今年は雨が少なくて、作物がよく育たなかった。",
+          "exampleMeaning": "今年雨很少，作物長得不好。"
+        },
+        {
+          "no": 485,
+          "word": "漁業",
+          "reading": "ぎょぎょう",
+          "accent": [
+            1
+          ],
+          "meaning": "漁業（相關：漁村・商業・農業・工業）",
+          "pos": "名",
+          "example": "この港町の人々は昔から漁業で暮らしてきた。",
+          "exampleMeaning": "這個港口小鎮的人自古就靠漁業生活。"
+        },
+        {
+          "no": 486,
+          "word": "栄える",
+          "reading": "さかえる",
+          "accent": [
+            3
+          ],
+          "meaning": "繁榮",
+          "pos": "動",
+          "example": "この町は昔、絹の取引で栄えていた。",
+          "exampleMeaning": "這個城鎮以前靠絲綢買賣而繁榮。"
+        },
+        {
+          "no": 487,
+          "word": "普及",
+          "reading": "ふきゅう",
+          "accent": [
+            0
+          ],
+          "meaning": "普及",
+          "pos": "名・する",
+          "example": "スマートフォンが普及して、紙の地図を使う人が減った。",
+          "exampleMeaning": "智慧型手機普及後，用紙本地圖的人變少了。"
+        },
+        {
+          "no": 488,
+          "word": "急増",
+          "reading": "きゅうぞう",
+          "accent": [
+            0
+          ],
+          "meaning": "驟增、激增（相關：激減 銳減・激増 激增）",
+          "pos": "名・する",
+          "example": "寒くなって、風邪をひく人が急増している。",
+          "exampleMeaning": "天氣變冷，感冒的人急遽增加。"
+        },
+        {
+          "no": 489,
+          "word": "情緒",
+          "reading": "じょうちょ",
+          "accent": [
+            1
+          ],
+          "meaning": "風情、情緒（相關：異国情緒 異國風情）",
+          "pos": "名",
+          "example": "古い木の家が並ぶこの通りには、昔の情緒が残っている。",
+          "exampleMeaning": "這條老木屋林立的街道還保有過去的風情。"
+        },
+        {
+          "no": 490,
+          "word": "向上",
+          "reading": "こうじょう",
+          "accent": [
+            0
+          ],
+          "meaning": "提升",
+          "pos": "名・する",
+          "example": "毎日練習して、日本語の聞き取りが向上した。",
+          "exampleMeaning": "每天練習，日文聽力進步了。"
+        },
+        {
+          "no": 491,
+          "word": "構成",
+          "reading": "こうせい",
+          "accent": [
+            0
+          ],
+          "meaning": "組成",
+          "pos": "名・する",
+          "example": "この委員会は十人のメンバーで構成されている。",
+          "exampleMeaning": "這個委員會由十名成員組成。"
+        },
+        {
+          "no": 492,
+          "word": "重視",
+          "reading": "じゅうし",
+          "accent": [
+            1,
+            0
+          ],
+          "meaning": "重視",
+          "pos": "名・する",
+          "example": "この会社は経験より人柄を重視して社員を選ぶ。",
+          "exampleMeaning": "這家公司選員工時重視人品勝過經驗。"
+        },
+        {
+          "no": 493,
+          "word": "提案",
+          "reading": "ていあん",
+          "accent": [
+            0
+          ],
+          "meaning": "提案、建議（相關：案 方案）",
+          "pos": "名・する",
+          "example": "会議で、作業の手順を変えることを提案した。",
+          "exampleMeaning": "在會議上提議改變作業流程。"
+        },
+        {
+          "no": 494,
+          "word": "検討",
+          "reading": "けんとう",
+          "accent": [
+            0
+          ],
+          "meaning": "討論、研究",
+          "pos": "名・する",
+          "example": "引っ越すかどうか、家族で検討している。",
+          "exampleMeaning": "家人正在討論要不要搬家。"
+        },
+        {
+          "no": 495,
+          "word": "不可欠",
+          "reading": "ふかけつ",
+          "accent": [
+            2
+          ],
+          "meaning": "不可缺少",
+          "pos": "ナ形",
+          "example": "健康のためには、十分な睡眠が不可欠だ。",
+          "exampleMeaning": "為了健康，充足的睡眠不可或缺。"
+        },
+        {
+          "no": 496,
+          "word": "妨げる",
+          "reading": "さまたげる",
+          "accent": [
+            4
+          ],
+          "meaning": "妨礙",
+          "pos": "動",
+          "example": "夜中の工事の音が眠りを妨げている。",
+          "exampleMeaning": "半夜施工的聲音妨礙睡眠。"
+        },
+        {
+          "no": 497,
+          "word": "生える",
+          "reading": "はえる",
+          "accent": [
+            2
+          ],
+          "meaning": "長出（也可指嬰兒長牙）",
+          "pos": "動",
+          "example": "赤ちゃんに初めての歯が生えた。",
+          "exampleMeaning": "寶寶長出第一顆牙了。"
+        },
+        {
+          "no": 498,
+          "word": "著しい",
+          "reading": "いちじるしい",
+          "accent": [
+            5
+          ],
+          "meaning": "顯著",
+          "pos": "イ形",
+          "example": "留学してから、彼女の会話力は著しく伸びた。",
+          "exampleMeaning": "留學之後，她的會話能力明顯進步。"
+        },
+        {
+          "no": 499,
+          "word": "参考",
+          "reading": "さんこう",
+          "accent": [
+            0
+          ],
+          "meaning": "參考",
+          "pos": "名",
+          "example": "先輩のレポートを参考にして、自分のを書いた。",
+          "exampleMeaning": "參考學長姐的報告，寫了自己的。"
+        },
+        {
+          "no": 500,
+          "word": "リスク",
+          "reading": "リスク",
+          "accent": [
+            1
+          ],
+          "meaning": "風險",
+          "pos": "名",
+          "example": "貯金を全部一つの株に入れるのはリスクが大きい。",
+          "exampleMeaning": "把存款全放在同一檔股票風險很大。"
+        },
+        {
+          "no": 501,
+          "word": "現地",
+          "reading": "げんち",
+          "accent": [
+            1
+          ],
+          "meaning": "現場、當地",
+          "pos": "名",
+          "example": "旅行先では、現地の料理を食べるのが楽しみだ。",
+          "exampleMeaning": "去旅行時，很期待吃當地的料理。"
+        }
+      ]
     }
   ]
 }
