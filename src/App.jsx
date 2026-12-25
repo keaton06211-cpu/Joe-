@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import * as GD from "./googleDrive";
+import AskAI from "./AskAI";
+import CardPic, { picOf } from "./CardPic";
+import GrammarPanel, { GRAMMAR_KEY, GRAMMAR_IMPORTED_KEY, GRAMMAR_URL, loadGrammar, loadGrammarImported, dailyToGrammar, grammarAsReviewCard } from "./Grammar";
 
 // ── Constants ────────────────────────────────────────────────────
 const JLPT_LEVELS = ["全部","N5","N4","N3","N2","N1"];
@@ -260,6 +263,8 @@ export default function App() {
   const [flipped,      setFlipped]      = useState({});
   const [delConfirm,   setDelConfirm]   = useState(null);
   const [noteEdit,     setNoteEdit]     = useState(null);   // {id, word, text}
+  const [grammar,      setGrammar]      = useState(loadGrammar);
+  const [askOpen,      setAskOpen]      = useState(null);   // {item} — item null = general question
   const [toast,        setToast]        = useState(null);
   const [speaking,     setSpeaking]     = useState(null);
   const [dark,         setDark]         = useState(false);
@@ -274,12 +279,17 @@ export default function App() {
   const nextId = useRef(Math.max(100, ...words.map(w=>typeof w.id==="number"?w.id+1:0)));
   const wordsRef = useRef(words);
   wordsRef.current = words;
+  const grammarRef = useRef(grammar);
+  grammarRef.current = grammar;
   const dailyBusy = useRef(false);
 
   // ── Persistence ────────────────────────────────────────────────
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(words)); } catch {}
   }, [words]);
+  useEffect(() => {
+    try { localStorage.setItem(GRAMMAR_KEY, JSON.stringify(grammar)); } catch {}
+  }, [grammar]);
 
   // ── Daily words: fetched on open and whenever the app comes back to the front
   useEffect(() => {
@@ -310,8 +320,24 @@ export default function App() {
         // offline or file missing: try again next time
       } finally { dailyBusy.current = false; }
     }
-    pullDaily();
-    const onVis = () => { if (document.visibilityState==="visible") pullDaily(); };
+    async function pullGrammar() {
+      try {
+        const r = await fetch(GRAMMAR_URL, { cache:"no-store" });
+        if (!r.ok) return;
+        const data = await r.json();
+        const imported = loadGrammarImported();
+        const { fresh, seen } = dailyToGrammar(data, grammarRef.current, imported, localDate());
+        seen.forEach(k=>imported.add(k));
+        try { localStorage.setItem(GRAMMAR_IMPORTED_KEY, JSON.stringify([...imported])); } catch {}
+        if (fresh.length) {
+          setGrammar(p => [...fresh.filter(g=>!p.some(x=>x.pattern===g.pattern)), ...p]);
+          showToast(`📖 新增了 ${fresh.length} 個文法！`);
+          scheduleAutoBackup();
+        }
+      } catch {}
+    }
+    pullDaily(); pullGrammar();
+    const onVis = () => { if (document.visibilityState==="visible") { pullDaily(); pullGrammar(); } };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
@@ -373,7 +399,8 @@ export default function App() {
   }
 
   const filtered = filter==="全部" ? words : words.filter(w=>w.level===filter);
-  const dueWords = words.filter(w=>{ const s=srsStatus(w); return s==="due"||s==="new"; });
+  const isDue = (w) => { const s=srsStatus(w); return s==="due"||s==="new"; };
+  const dueWords = [...words.filter(isDue), ...grammar.filter(isDue).map(grammarAsReviewCard)];
 
   // ── CRUD ───────────────────────────────────────────────────────
   function validate() {
@@ -404,6 +431,22 @@ export default function App() {
     scheduleAutoBackup();
   }
 
+  // Card image picked by CardPic (saved on the card, not backed up on its own).
+  function updateWord(id, patch) {
+    setWords(p=>p.map(w=>w.id===id ? {...w, ...patch} : w));
+  }
+
+  // 問 AI's answer → appended to that word's or grammar card's note.
+  function saveAiNote(item, text) {
+    const add = (n) => (n ? n + "\n\n" : "") + "💬 " + text.trim();
+    if (item.kind==="grammar") setGrammar(p=>p.map(g=>g.id===item.id ? {...g, note:add(g.note)} : g));
+    else setWords(p=>p.map(w=>w.id===item.id ? {...w, note:add(w.note)} : w));
+    showToast("📝 已存進注記");
+    scheduleAutoBackup();
+  }
+  const askWord = (w) => setAskOpen({ item:{ kind:"word", id:w.id, word:w.word, reading:w.reading, meaning:w.meaning, pos:w.posDetail||w.pos } });
+  const askGrammar = (g) => setAskOpen({ item:{ kind:"grammar", id:g.id, word:g.pattern, reading:g.connect, meaning:g.meaning } });
+
   function handleDelete(id) {
     setWords(p=>p.filter(w=>w.id!==id));
     setDelConfirm(null); showToast("已刪除單字");
@@ -416,12 +459,14 @@ export default function App() {
 
   // ── SRS ────────────────────────────────────────────────────────
   function handleReviewAnswer(wordId, remembered) {
-    setWords(p=>p.map(w=>{
+    const step = (w) => {
       if (w.id!==wordId) return w;
       const cur = w.srs?w.srs.stage:0;
       const {stage,nextReview} = calcSRS(cur, remembered);
       return {...w, srs:{stage, nextReview, lastReview:Date.now()}};
-    }));
+    };
+    if (String(wordId).startsWith("g")) setGrammar(p=>p.map(step));
+    else setWords(p=>p.map(step));
     setReviewFlip(false);
     setReviewIdx(i=>i+1);
     showToast(remembered?"✓ 記得！繼續加油 🎉":"✗ 已重設，下次再試 💪");
@@ -436,7 +481,7 @@ export default function App() {
   async function handleBackup() {
     setDriveStatus("saving");
     try {
-      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current});
+      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current});
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       setNeedRelogin(false);
       showToast("☁ 已備份到 Google 雲端硬碟！");
@@ -454,8 +499,10 @@ export default function App() {
       if (!parsed) { showToast("⚠ 雲端硬碟裡還沒有備份"); return; }
       if (!parsed.words || !Array.isArray(parsed.words)) throw new Error();
       const when = parsed.savedAt ? new Date(parsed.savedAt).toLocaleString("zh-TW") : "";
-      if (!skipConfirm && !window.confirm(`要用雲端備份（${parsed.words.length} 個單字${when?"，"+when:""}）取代目前的單字本嗎？`)) return;
+      const gCount = Array.isArray(parsed.grammar) ? parsed.grammar.length : 0;
+      if (!skipConfirm && !window.confirm(`要用雲端備份（${parsed.words.length} 個單字${gCount?`、${gCount} 個文法`:""}${when?"，"+when:""}）取代目前的單字本嗎？`)) return;
       setWords(parsed.words);
+      if (Array.isArray(parsed.grammar)) setGrammar(parsed.grammar);
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
     } catch (e) {
@@ -479,7 +526,7 @@ export default function App() {
   async function runAutoBackup() {
     if (!GD.signedInEmail()) { setNeedRelogin(true); return; }
     try {
-      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current});
+      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current});
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       setNeedRelogin(false);
       showToast("☁ 已自動備份");
@@ -560,6 +607,12 @@ export default function App() {
         </div>
       )}
 
+      {/* Ask AI */}
+      {askOpen && (
+        <AskAI item={askOpen.item} dark={dark} T={T} onClose={()=>setAskOpen(null)}
+          onSaveNote={askOpen.item ? (text)=>saveAiNote(askOpen.item, text) : null}/>
+      )}
+
       {/* Toast */}
       {toast && (
         <div style={{position:"fixed",top:24,left:"50%",transform:"translateX(-50%)",background:T.modalBg,border:"1px solid #F9A8D4",borderRadius:24,padding:"10px 24px",fontSize:14,color:"#9D174D",boxShadow:"0 4px 24px rgba(236,72,153,.15)",zIndex:999,fontFamily:"sans-serif",whiteSpace:"nowrap"}}>
@@ -601,6 +654,11 @@ export default function App() {
                   {q:"怎麼用錄音模式？",a:"在「今日複習」按「🎤 唸唸看」念出單字，App 會用瀏覽器的語音辨識判斷念的是不是這個字，也可以按「▶ 我的錄音」聽自己的聲音，再跟 🔊 標準音比較。語音辨識聽不出重音高低；同音字（例如 応える／答える）可能被判錯。"},
                   {q:"讀音上的線條是什麼？",a:"是重音（アクセント）：線條在上面的假名念高音，在下面的念低音，直線轉折的地方就是音調升降。有兩組讀音代表兩種念法都可以。"},
                   {q:"會不會重複或洗掉進度？",a:"不會。已經有的單字會跳過，複習進度照常保留；刪掉的每日單字也不會再被加回來。"},
+                ]},
+                {cat:"💬 問 AI・圖片・文法",color:"#8B5CF6",bg:dark?"#1E1A2A":"#F5F3FF",border:dark?"#3A2A5A":"#C4B5FD",items:[
+                  {q:"怎麼問 AI？",a:"單字卡正面按「💬 問 AI」，AI 會知道你在問哪個字，可以點「用法和例句」「和近義詞的差別」等按鈕，或自己打問題。覺得有用的回答按「📝 存進注記」就會存到這張卡的注記。單字本上方的「💬 問 AI」可以問任何日文問題。AI 用 Google Gemini 的免費額度，問太多時會請你等一下再問。"},
+                  {q:"卡片背面的圖片是哪來的？",a:"第一次翻到背面時，App 會到 Pexels 免費圖庫找和這個字相關的照片，找到後存在卡片上。按「換一張」看下一張，按「隱藏」就不顯示。比較抽象、拍不出來的字（例如 気を抜く）不會配圖。自己上傳的圖片會優先顯示。圖片下方會標示攝影師和 Pexels。"},
+                  {q:"文法怎麼用？",a:"點上方「📖 文法」，每張文法卡有句型、接續方式、中文意思和例句，點一下展開，可以朗讀例句、問 AI、加注記。到期的文法會和單字一起出現在「🔔 今日複習」。文法也會一起備份到 Google 雲端硬碟。"},
                 ]},
                 {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
                   {q:"如何備份？",a:"先點「G 登入 Google」，再點「☁ 備份」，資料會存到 Google 雲端硬碟的 joe_tangocho_backup.json。之後每次備份都會更新同一個檔案。"},
@@ -745,10 +803,10 @@ export default function App() {
         )}
 
         {/* Tab bar */}
-        <div style={{display:"flex",gap:0,marginTop:20,borderRadius:16,overflow:"hidden",border:`1px solid ${dark?"#2E2E2E":"#F9A8D4"}`,width:"fit-content"}}>
-          {[["all","📚 單字本"],["review","🔔 今日複習"+(dueWords.length>0?` (${dueWords.length})`:"")],["write","✍ 手寫"]].map(([key,label])=>(
+        <div style={{display:"flex",gap:0,marginTop:20,borderRadius:16,overflowX:"auto",border:`1px solid ${dark?"#2E2E2E":"#F9A8D4"}`,width:"fit-content",maxWidth:"100%"}}>
+          {[["all","📚 單字本"],["review","🔔 今日複習"+(dueWords.length>0?` (${dueWords.length})`:"")],["grammar","📖 文法"],["write","✍ 手寫"]].map(([key,label])=>(
             <button key={key} onClick={()=>{setTab(key);setReviewIdx(0);setReviewFlip(false);}}
-              style={{padding:"8px 18px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif",fontWeight:tab===key?700:400,border:"none",transition:"all .2s",
+              style={{padding:"8px 14px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif",fontWeight:tab===key?700:400,border:"none",transition:"all .2s",whiteSpace:"nowrap",flexShrink:0,
                 background:tab===key?"#EC4899":dark?"#1A1A1A":"#fff",
                 color:tab===key?"#fff":dark?"#888":"#9CA3AF"}}>
               {label}
@@ -764,6 +822,12 @@ export default function App() {
             onAnswer={handleReviewAnswer} dark={dark} T={T}
             speak={speak} speakText={speakText} speaking={speaking}
           />
+        )}
+
+        {/* Grammar Tab */}
+        {tab==="grammar" && (
+          <GrammarPanel grammar={grammar} setGrammar={setGrammar} dark={dark} T={T} LC={LC} srsBadge={srsBadge}
+            speakText={speakText} onAsk={askGrammar} onChanged={scheduleAutoBackup} showToast={showToast} today={localDate()}/>
         )}
 
         {/* Handwriting Tab */}
@@ -789,6 +853,8 @@ export default function App() {
                 );
               })}
               <span style={{marginLeft:"auto",fontSize:11,color:T.textSub,fontFamily:"sans-serif"}}>{filtered.length} 個單字</span>
+              <button onClick={()=>setAskOpen({item:null})}
+                style={{background:dark?"#2E2E2E":"#fff",border:"1px solid #F9A8D4",borderRadius:14,padding:"5px 12px",fontSize:12,cursor:"pointer",color:dark?"#F9A8D4":"#9D174D",fontFamily:"sans-serif"}}>💬 問 AI</button>
             </div>
 
             {/* Cards */}
@@ -803,7 +869,7 @@ export default function App() {
                   const c=LC[word.level];
                   const isFlipped=flipped[word.id];
                   const badge=srsBadge(word,dark);
-                  const cardH=word.image?420:380;
+                  const cardH=(word.image||picOf(word))?440:380;
                   return (
                     <div key={word.id} className="fc" onClick={()=>setFlipped(p=>({...p,[word.id]:!p[word.id]}))}
                       style={{position:"relative",height:cardH}}>
@@ -832,10 +898,16 @@ export default function App() {
                             </div>
                             <div style={{display:"flex",justifyContent:"space-between",marginTop:8}}>
                               <span style={{fontSize:10,color:T.textMuted,fontFamily:"sans-serif"}}>{addedDateOf(word)?`新增 ${addedDateOf(word)}`:`${word.examples.length} 句例文`}{word.image?" · 🖼":""}</span>
-                              <button onClick={e=>{e.stopPropagation();setNoteEdit({id:word.id,word:word.word,text:word.note||""});}}
-                                style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:word.note?c.dot:T.textMuted,fontFamily:"sans-serif",padding:0}}>
-                                📝 {word.note?"注記":"加注記"}
-                              </button>
+                              <div style={{display:"flex",gap:10}}>
+                                <button onClick={e=>{e.stopPropagation();askWord(word);}}
+                                  style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:c.dot,fontFamily:"sans-serif",padding:0}}>
+                                  💬 問 AI
+                                </button>
+                                <button onClick={e=>{e.stopPropagation();setNoteEdit({id:word.id,word:word.word,text:word.note||""});}}
+                                  style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:word.note?c.dot:T.textMuted,fontFamily:"sans-serif",padding:0}}>
+                                  📝 {word.note?"注記":"加注記"}
+                                </button>
+                              </div>
                             </div>
                             {word.note && (
                               <div style={{marginTop:6,fontSize:11,color:dark?"#CCC":"#4B5563",fontFamily:"sans-serif",background:dark?"rgba(255,255,255,.06)":"#F9FAFB",borderRadius:8,padding:"5px 8px",maxHeight:44,overflow:"hidden",whiteSpace:"pre-wrap"}}>{word.note}</div>
@@ -862,6 +934,7 @@ export default function App() {
                                 <img src={word.image} alt={word.word} style={{width:"100%",height:120,objectFit:"cover",borderRadius:10,border:`1px solid ${dark?"#333":c.border}`}}/>
                               </div>
                             )}
+                            <CardPic word={word} active={!!isFlipped} dark={dark} c={c} onUpdate={patch=>updateWord(word.id,patch)}/>
                             <div className="es" style={{flex:1,overflowY:"auto",display:"flex",flexDirection:"column",gap:6}}>
                               {word.examples.map((ex,i)=>(
                                 <div key={i} style={{background:dark?"rgba(255,255,255,.07)":"rgba(255,255,255,.72)",borderRadius:9,padding:"7px 10px",borderLeft:`3px solid ${c.dot}`,flexShrink:0}}>
@@ -902,7 +975,7 @@ export default function App() {
         )}
 
         <p style={{textAlign:"center",fontSize:11,color:T.textMuted,fontFamily:"sans-serif",marginTop:40}}>
-          ✿ 點擊卡片翻面 · 🔊 朗讀 · 🔔 遺忘曲線複習 · ☁ 備份還原 ✿
+          ✿ 點擊卡片翻面 · 🔊 朗讀 · 💬 問 AI · 🔔 遺忘曲線複習 · ☁ 備份還原 ✿
         </p>
       </div>
     </div>
@@ -1181,7 +1254,7 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
       <div style={{fontSize:52,marginBottom:16}}>🎉</div>
       <h3 style={{color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",fontSize:18,margin:"0 0 8px"}}>今日複習完成！</h3>
       <p style={{color:T.textSub,fontFamily:"sans-serif",fontSize:14,margin:"0 0 24px"}}>
-        {dueWords.length===0?"目前沒有需要複習的單字 ✿":`完成了 ${reviewIdx} 個單字的複習`}
+        {dueWords.length===0?"目前沒有需要複習的單字 ✿":`完成了 ${reviewIdx} 張卡片的複習`}
       </p>
       <button onClick={()=>{setReviewIdx(0);setReviewFlip(false);}}
         style={{background:"#EC4899",color:"#fff",border:"none",borderRadius:16,padding:"10px 28px",fontSize:14,cursor:"pointer",fontFamily:"sans-serif",fontWeight:600}}>
@@ -1233,6 +1306,7 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
                 <div style={{fontSize:12,color:T.textSub,fontFamily:"sans-serif",marginTop:4}}>{word.posDetail||word.pos} · {word.level}</div>
               </div>
               {word.image && <img src={word.image} alt="" style={{width:"100%",height:90,objectFit:"cover",borderRadius:10}}/>}
+              {!word.image && picOf(word) && <img src={picOf(word).src} alt="" style={{width:"100%",height:90,objectFit:"cover",borderRadius:10}}/>}
               <div style={{display:"flex",flexDirection:"column",gap:7}}>
                 {word.examples.slice(0,2).map((ex,i)=>(
                   <div key={i} style={{background:dark?"rgba(255,255,255,.06)":c.bg,borderRadius:9,padding:"8px 11px",borderLeft:`3px solid ${c.dot}`}}>
@@ -1249,7 +1323,7 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
         </div>
       </div>
 
-      <PronounceCheck key={word.id} word={word} dark={dark} T={T}/>
+      {!word.isGrammar && <PronounceCheck key={word.id} word={word} dark={dark} T={T}/>}
 
       {reviewFlip ? (
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:14}}>

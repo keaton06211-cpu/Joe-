@@ -100,3 +100,16 @@ joe-tangocho/
 ├── vite.config.js     # Vite + PWA 設定
 └── package.json
 ```
+
+## 問 AI 和卡片圖片（Vercel 環境變數）
+
+這兩個功能走 Vercel 伺服器端（`api/ask.js`、`api/image.js`），金鑰只放在 Vercel，不放在這個公開 repo。
+
+在 Vercel 專案「joe」→ Settings → Environment Variables 新增（Production 和 Preview 都勾）：
+
+| 名稱 | 用途 | 去哪裡拿 |
+|---|---|---|
+| `GEMINI_API_KEY` | 問 AI；也用來判斷單字適合配什麼圖 | Google AI Studio（免費） |
+| `PEXELS_API_KEY` | 卡片背面的圖片 | pexels.com/api（免費註冊） |
+
+加完後到 Deployments 對最新一次部署按 Redeploy，新的變數才會生效。圖片下方會標示攝影師和 Pexels（Pexels 的使用規定）。
