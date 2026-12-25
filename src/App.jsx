@@ -175,21 +175,39 @@ function dailyToCards(data, existing, imported) {
   return { fresh, seen, patches };
 }
 
-// ── Import from 字幕翻譯 app ──────────────────────────────────────
-// 字幕翻譯 app 的生詞本會打開 https://joe-gamma-eight.vercel.app/#import=<base64url JSON>
-// JSON: { v:1, source:"字幕翻譯", words:[{word, reading, meaning, pos, level, example, exampleMeaning}] }
+// ── Import by link ───────────────────────────────────────────────
+// 兩種連結都會在加入前先跳確認，資料只放在網址 # 後面，不會傳到伺服器：
+// 1) 字幕翻譯 app 的生詞本：https://joe-gamma-eight.vercel.app/#import=<base64url JSON>
+//    JSON: { v:1, source:"字幕翻譯", words:[{word, reading, meaning, pos, level, example, exampleReading, exampleMeaning}] }
+// 2) 單一單字（看得懂的格式）：https://joe-gamma-eight.vercel.app/#add?w=ベテラン&r=べてらん&m=資深的人
+//    參數：w 單字（必填）、r 讀音、m 意思、pos 詞性、lv 等級(N1–N5)、
+//          ex 例句、exr 例句讀音（平假名）、exm 例句翻譯、src 來源名稱
 function readImportHash() {
   const hash = window.location.hash || "";
   const m = hash.match(/^#import=([A-Za-z0-9_-]+)$/);
-  if (!m) return null;
-  try {
-    const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
-    const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
-    const json = new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
-    const data = JSON.parse(json);
-    return Array.isArray(data?.words) ? data : null;
-  } catch { return null; }
+  if (m) {
+    try {
+      const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
+      const json = new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+      const data = JSON.parse(json);
+      return Array.isArray(data?.words) ? data : null;
+    } catch { return null; }
+  }
+  if (/^#add(\?|$)/.test(hash)) {
+    try {
+      const q = new URLSearchParams(hash.slice(hash.indexOf("?") + 1 || hash.length));
+      const g = (k) => (q.get(k) || "").trim();
+      if (!g("w")) return null;
+      return { v:1, source: g("src") || "歐拉夫", words: [{
+        word: g("w"), reading: g("r"), meaning: g("m"), pos: g("pos"), level: g("lv"),
+        example: g("ex"), exampleReading: g("exr"), exampleMeaning: g("exm"),
+      }] };
+    } catch { return null; }
+  }
+  return null;
 }
+const isImportHash = (h) => /^#(import=|add(\?|$))/.test(h || "");
 function importToCards(data, existing) {
   const have = new Set(existing.map(wordKey));
   const today = localDate();
@@ -202,7 +220,8 @@ function importToCards(data, existing) {
       accent: [], meaning: String(w.meaning || "").slice(0, 200),
       pos: mapPos(w.pos), posDetail: String(w.pos || ""),
       level: /^N[1-5]$/.test(w.level) ? w.level : "N2", image: "",
-      examples: w.example ? [{ ja: String(w.example).slice(0, 300), zh: String(w.exampleMeaning || "").slice(0, 300) }] : [],
+      examples: w.example ? [{ ja: String(w.example).slice(0, 300), zh: String(w.exampleMeaning || "").slice(0, 300),
+        ...(w.exampleReading ? { kana: String(w.exampleReading).slice(0, 300) } : {}) }] : [],
       addedDate: today, source: String(data.source || "字幕翻譯").slice(0, 40),
     };
     if (have.has(wordKey(card))) { dup++; return; }
@@ -342,24 +361,32 @@ export default function App() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  // ── Import from 字幕翻譯 app (link with #import=...) ─────────────
+  // ── Import by link (#import=... or #add?w=...) ─────────────────
   useEffect(() => {
-    const data = readImportHash();
-    if (!window.location.hash.startsWith("#import=")) return;
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    if (!data) { showToast("⚠ 匯入連結讀不到單字"); return; }
-    const { fresh, dup } = importToCards(data, wordsRef.current);
-    if (!fresh.length) { showToast(dup ? `這 ${dup} 個單字已經在單字本裡了` : "⚠ 沒有可以加入的單字"); return; }
-    const preview = fresh.slice(0, 8).map(w => `・${w.word}（${w.reading}）${w.meaning}`).join("\n");
-    const more = fresh.length > 8 ? `\n…還有 ${fresh.length - 8} 個` : "";
-    const dupLine = dup ? `\n（${dup} 個已經有了，會跳過）` : "";
-    if (!window.confirm(`要從字幕翻譯加入 ${fresh.length} 個單字嗎？\n\n${preview}${more}${dupLine}`)) return;
-    setWords(p => {
-      const have = new Set(p.map(wordKey));
-      return [...fresh.filter(w => !have.has(wordKey(w))), ...p];
-    });
-    showToast(`✿ 從字幕翻譯加入了 ${fresh.length} 個單字！`);
-    scheduleAutoBackup();
+    function handleImportLink() {
+      if (!isImportHash(window.location.hash)) return;
+      const data = readImportHash();
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      if (!data) { showToast("⚠ 匯入連結讀不到單字"); return; }
+      const src = String(data.source || "字幕翻譯").slice(0, 40);
+      const { fresh, dup } = importToCards(data, wordsRef.current);
+      if (!fresh.length) { showToast(dup ? (dup === 1 ? "這個單字已經在單字本裡了" : `這 ${dup} 個單字已經在單字本裡了`) : "⚠ 沒有可以加入的單字"); return; }
+      const preview = fresh.slice(0, 8).map(w => `・${w.word}（${w.reading}）${w.meaning}`).join("\n");
+      const more = fresh.length > 8 ? `\n…還有 ${fresh.length - 8} 個` : "";
+      const dupLine = dup ? `\n（${dup} 個已經有了，會跳過）` : "";
+      const ex = fresh.length === 1 && fresh[0].examples[0] ? `\n\n例：${fresh[0].examples[0].ja}` : "";
+      if (!window.confirm(`要從${src}加入 ${fresh.length} 個單字嗎？\n\n${preview}${more}${ex}${dupLine}`)) return;
+      setWords(p => {
+        const have = new Set(p.map(wordKey));
+        return [...fresh.filter(w => !have.has(wordKey(w))), ...p];
+      });
+      showToast(`✿ 從${src}加入了 ${fresh.length} 個單字！`);
+      scheduleAutoBackup();
+    }
+    handleImportLink();
+    // 單字本已經開著時點連結，瀏覽器只會改 # 不會重新載入
+    window.addEventListener("hashchange", handleImportLink);
+    return () => window.removeEventListener("hashchange", handleImportLink);
   }, []);
 
   // ── Theme ──────────────────────────────────────────────────────
@@ -945,6 +972,7 @@ export default function App() {
                                     <button onClick={e=>{e.stopPropagation();speakText(ex.ja);}}
                                       style={{flexShrink:0,background:c.bg,border:`1px solid ${c.border}`,borderRadius:6,padding:"1px 6px",fontSize:11,cursor:"pointer",color:c.text,lineHeight:1.5}}>🔊</button>
                                   </div>
+                                  {ex.kana && <p style={{fontSize:10,color:dark?"#888":"#9CA3AF",margin:"0 0 2px",lineHeight:1.5,paddingLeft:14}}>{ex.kana}</p>}
                                   <p style={{fontSize:11,color:dark?"#888":"#6B7280",margin:0,lineHeight:1.5,fontFamily:"sans-serif",paddingLeft:14}}>{ex.zh}</p>
                                 </div>
                               ))}
@@ -1314,6 +1342,7 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
                       <p style={{fontSize:13,color:dark?"#E5E5E5":"#1F2937",margin:"0 0 2px",lineHeight:1.6,flex:1}}>{ex.ja}</p>
                       <Speaker size={15} onPress={()=>speakText(ex.ja)}/>
                     </div>
+                    {ex.kana && <p style={{fontSize:11,color:T.textSub,margin:"0 0 2px",lineHeight:1.5}}>{ex.kana}</p>}
                     <p style={{fontSize:11,color:T.textSub,margin:0,fontFamily:"sans-serif"}}>{ex.zh}</p>
                   </div>
                 ))}
