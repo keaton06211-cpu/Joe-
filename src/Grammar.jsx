@@ -12,7 +12,7 @@ export function loadGrammar() {
 export function loadGrammarImported() {
   try { return new Set(JSON.parse(localStorage.getItem(GRAMMAR_IMPORTED_KEY)) || []); } catch { return new Set(); }
 }
-const gKey = (g) => (g.pattern || "").replace(/\s/g, "");
+export const gKey = (g) => (g.pattern || "").replace(/\s/g, "");
 
 // Turns daily-grammar.json into new grammar cards, skipping ones already there or imported once.
 export function dailyToGrammar(data, existing, imported, today) {
@@ -29,7 +29,7 @@ export function dailyToGrammar(data, existing, imported, today) {
       fresh.push({
         id:`g${b.date}-${it.no ?? fresh.length}`, kind:"grammar",
         pattern:it.pattern, connect:it.connect||"", meaning:it.meaning||"", level:it.level||b.level||"N2",
-        examples:it.example ? [{ja:it.example, zh:it.exampleMeaning||""}] : [],
+        examples:it.example ? [{ja:it.example, zh:it.exampleMeaning||"", ...(it.exampleReading ? {kana:it.exampleReading} : {})}] : [],
         source:b.source||"", addedDate:b.date, createdAt:today,
       });
     }
@@ -134,6 +134,7 @@ export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadg
                           <p style={{flex:1,fontSize:13,margin:"0 0 2px",lineHeight:1.6,color:dark?"#E5E5E5":"#1F2937"}}>{ex.ja}</p>
                           <button onClick={()=>speakText(ex.ja)} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,padding:0}}>🔊</button>
                         </div>
+                        {ex.kana && <p style={{fontSize:11,color:T.textSub,margin:"0 0 2px",lineHeight:1.5}}>{ex.kana}</p>}
                         <p style={{fontSize:11,color:T.textSub,margin:0}}>{ex.zh}</p>
                       </div>
                     ))}

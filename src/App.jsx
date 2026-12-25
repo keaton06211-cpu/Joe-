@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import * as GD from "./googleDrive";
 import AskAI from "./AskAI";
 import CardPic, { picOf } from "./CardPic";
-import GrammarPanel, { GRAMMAR_KEY, GRAMMAR_IMPORTED_KEY, GRAMMAR_URL, loadGrammar, loadGrammarImported, dailyToGrammar, grammarAsReviewCard } from "./Grammar";
+import GrammarPanel, { GRAMMAR_KEY, GRAMMAR_IMPORTED_KEY, GRAMMAR_URL, loadGrammar, loadGrammarImported, dailyToGrammar, grammarAsReviewCard, gKey } from "./Grammar";
 
 // ── Constants ────────────────────────────────────────────────────
 const JLPT_LEVELS = ["全部","N5","N4","N3","N2","N1"];
@@ -182,6 +182,7 @@ function dailyToCards(data, existing, imported) {
 // 2) 單一單字（看得懂的格式）：https://joe-gamma-eight.vercel.app/#add?w=ベテラン&r=べてらん&m=資深的人
 //    參數：w 單字（必填）、r 讀音、m 意思、pos 詞性、lv 等級(N1–N5)、
 //          ex 例句、exr 例句讀音（平假名）、exm 例句翻譯、src 來源名稱
+//    pos=文法 時會加進「文法」分頁（w 當句型，c 是接續方式）
 function readImportHash() {
   const hash = window.location.hash || "";
   const m = hash.match(/^#import=([A-Za-z0-9_-]+)$/);
@@ -201,7 +202,7 @@ function readImportHash() {
       if (!g("w")) return null;
       return { v:1, source: g("src") || "歐拉夫", words: [{
         word: g("w"), reading: g("r"), meaning: g("m"), pos: g("pos"), level: g("lv"),
-        example: g("ex"), exampleReading: g("exr"), exampleMeaning: g("exm"),
+        example: g("ex"), exampleReading: g("exr"), exampleMeaning: g("exm"), connect: g("c"),
       }] };
     } catch { return null; }
   }
@@ -226,6 +227,28 @@ function importToCards(data, existing) {
     };
     if (have.has(wordKey(card))) { dup++; return; }
     have.add(wordKey(card)); fresh.push(card);
+  });
+  return { fresh, dup };
+}
+
+// Link entries tagged pos=文法 go to the 文法 tab instead of the word deck.
+function importToGrammar(items, existing, source) {
+  const have = new Set(existing.map(gKey));
+  const today = localDate();
+  const fresh = []; let dup = 0;
+  items.slice(0, 200).forEach((w, i) => {
+    if (!w || !w.word) return;
+    const g = {
+      id: `gl${Date.now()}-${i}`, kind: "grammar",
+      pattern: String(w.word).slice(0, 60), connect: String(w.connect || "").slice(0, 120),
+      meaning: String(w.meaning || "").slice(0, 200),
+      level: /^N[1-5]$/.test(w.level) ? w.level : "N2",
+      examples: w.example ? [{ ja: String(w.example).slice(0, 300), zh: String(w.exampleMeaning || "").slice(0, 300),
+        ...(w.exampleReading ? { kana: String(w.exampleReading).slice(0, 300) } : {}) }] : [],
+      source: String(source || "").slice(0, 40), addedDate: today, createdAt: today,
+    };
+    if (have.has(gKey(g))) { dup++; return; }
+    have.add(gKey(g)); fresh.push(g);
   });
   return { fresh, dup };
 }
@@ -369,18 +392,31 @@ export default function App() {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
       if (!data) { showToast("⚠ 匯入連結讀不到單字"); return; }
       const src = String(data.source || "字幕翻譯").slice(0, 40);
-      const { fresh, dup } = importToCards(data, wordsRef.current);
-      if (!fresh.length) { showToast(dup ? (dup === 1 ? "這個單字已經在單字本裡了" : `這 ${dup} 個單字已經在單字本裡了`) : "⚠ 沒有可以加入的單字"); return; }
-      const preview = fresh.slice(0, 8).map(w => `・${w.word}（${w.reading}）${w.meaning}`).join("\n");
-      const more = fresh.length > 8 ? `\n…還有 ${fresh.length - 8} 個` : "";
-      const dupLine = dup ? `\n（${dup} 個已經有了，會跳過）` : "";
-      const ex = fresh.length === 1 && fresh[0].examples[0] ? `\n\n例：${fresh[0].examples[0].ja}` : "";
-      if (!window.confirm(`要從${src}加入 ${fresh.length} 個單字嗎？\n\n${preview}${more}${ex}${dupLine}`)) return;
-      setWords(p => {
+      const isG = (w) => w && String(w.pos || "").trim() === "文法";
+      const { fresh, dup } = importToCards({ ...data, words: data.words.filter(w => !isG(w)) }, wordsRef.current);
+      const gr = importToGrammar(data.words.filter(isG), grammarRef.current, src);
+      const total = fresh.length + gr.fresh.length, dupAll = dup + gr.dup;
+      if (!total) { showToast(dupAll ? (dupAll === 1 ? "這個已經在單字本裡了" : `這 ${dupAll} 個已經在單字本裡了`) : "⚠ 沒有可以加入的單字"); return; }
+      const lines = [
+        ...fresh.map(w => `・${w.word}（${w.reading}）${w.meaning}`),
+        ...gr.fresh.map(g => `・📖 ${g.pattern}　${g.meaning}`),
+      ];
+      const preview = lines.slice(0, 10).join("\n");
+      const more = lines.length > 10 ? `\n…還有 ${lines.length - 10} 個` : "";
+      const dupLine = dupAll ? `\n（${dupAll} 個已經有了，會跳過）` : "";
+      const one = fresh[0] || gr.fresh[0];
+      const ex = total === 1 && one.examples[0] ? `\n\n例：${one.examples[0].ja}` : "";
+      const what = !gr.fresh.length ? `${total} 個單字` : !fresh.length ? `${total} 個文法` : `${fresh.length} 個單字和 ${gr.fresh.length} 個文法`;
+      if (!window.confirm(`要從${src}加入 ${what}嗎？\n\n${preview}${more}${ex}${dupLine}`)) return;
+      if (fresh.length) setWords(p => {
         const have = new Set(p.map(wordKey));
         return [...fresh.filter(w => !have.has(wordKey(w))), ...p];
       });
-      showToast(`✿ 從${src}加入了 ${fresh.length} 個單字！`);
+      if (gr.fresh.length) setGrammar(p => {
+        const have = new Set(p.map(gKey));
+        return [...gr.fresh.filter(g => !have.has(gKey(g))), ...p];
+      });
+      showToast(`✿ 從${src}加入了 ${what}！`);
       scheduleAutoBackup();
     }
     handleImportLink();
