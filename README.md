@@ -110,6 +110,7 @@ joe-tangocho/
 | 名稱 | 用途 | 去哪裡拿 |
 |---|---|---|
 | `GEMINI_API_KEY` | 問 AI；也用來判斷單字適合配什麼圖 | Google AI Studio（免費） |
-| `PEXELS_API_KEY` | 卡片背面的圖片 | pexels.com/api（免費註冊） |
 
-加完後到 Deployments 對最新一次部署按 Redeploy，新的變數才會生效。圖片下方會標示攝影師和 Pexels（Pexels 的使用規定）。
+加完後到 Deployments 對最新一次部署按 Redeploy，新的變數才會生效。
+
+卡片圖片預設從 Wikimedia Commons 找（不用金鑰），圖片下方標示作者和授權。若之後拿到 Pexels 金鑰，可另設 `IMAGE_SOURCE=pexels` 和 `PEXELS_API_KEY` 改用 Pexels。

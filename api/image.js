@@ -1,7 +1,9 @@
 // 單字卡背面的相關圖片。
 // 1. 先請 Gemini 把單字轉成適合搜尋照片的英文關鍵字；抽象、拍不出來的字回 NONE，就不顯示圖片。
-// 2. 再用 Pexels 免費圖庫搜尋照片（需要 PEXELS_API_KEY，免費註冊）。
-// 兩把金鑰都只放在 Vercel 的環境變數，不會出現在網頁或 repo 裡。
+//    （沒有 GEMINI_API_KEY 時直接用日文單字搜尋。）
+// 2. 預設到 Wikimedia Commons 找圖：免費、不用金鑰，每張圖會標作者和授權。
+//    之後如果有 Pexels 金鑰，在 Vercel 設 IMAGE_SOURCE=pexels 和 PEXELS_API_KEY 就會改用 Pexels。
+// 金鑰只放在 Vercel 的環境變數，不會出現在網頁或 repo 裡。
 const MODELS = [
   process.env.GEMINI_MODEL || 'gemini-3.8-flash',
   process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite',
@@ -48,38 +50,79 @@ async function photoQuery(word, reading, meaning) {
   return null;
 }
 
+const UA = 'TangochoFlashcards/1.0 (personal study app on Vercel)';
+const strip = (html) => String(html || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+const FREE_LICENSE = /^(cc0|public domain|pd|cc[ -]by(-sa)?([ -]\d(\.\d)?)?)/i;
+
+async function searchCommons(query) {
+  const params = new URLSearchParams({
+    action: 'query', format: 'json', formatversion: '2',
+    generator: 'search', gsrnamespace: '6', gsrlimit: '12',
+    gsrsearch: `${query} filetype:bitmap -map -logo -diagram -chart -flag -coat`,
+    prop: 'imageinfo', iiprop: 'url|mime|size|extmetadata', iiurlwidth: '640',
+    iiextmetadatafilter: 'Artist|LicenseShortName',
+  });
+  const r = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA } });
+  if (!r.ok) throw new Error('commons ' + r.status);
+  const data = await r.json();
+  const pages = (data.query && data.query.pages) || [];
+  return pages
+    .sort((a, b) => (a.index || 0) - (b.index || 0))
+    .map(p => {
+      const ii = (p.imageinfo || [])[0] || {};
+      const meta = ii.extmetadata || {};
+      const license = strip(meta.LicenseShortName && meta.LicenseShortName.value);
+      const author = strip(meta.Artist && meta.Artist.value).slice(0, 60) || '作者不明';
+      return {
+        src: ii.thumburl, link: ii.descriptionurl, mime: ii.mime, width: ii.width, license,
+        by: author, alt: strip(p.title).replace(/^File:/, '').replace(/\.[a-z]+$/i, '').slice(0, 120),
+        credit: `${author} / ${license} / Wikimedia Commons`,
+      };
+    })
+    .filter(p => p.src && /^https:\/\/upload\.wikimedia\.org\//.test(p.src)
+      && /^https:\/\/commons\.wikimedia\.org\//.test(p.link || '')
+      && /^image\/(jpeg|png|webp)$/.test(p.mime || '') && (p.width || 0) >= 400
+      && FREE_LICENSE.test(p.license))
+    .slice(0, 6)
+    .map(({ mime, width, license, ...rest }) => rest);
+}
+
+async function searchPexels(query, locale) {
+  const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=6&orientation=landscape&locale=${locale}`;
+  const r = await fetch(url, { headers: { Authorization: process.env.PEXELS_API_KEY } });
+  if (!r.ok) throw new Error('pexels ' + r.status);
+  const data = await r.json();
+  return (data.photos || []).map(p => ({
+    src: p.src && (p.src.medium || p.src.large),
+    by: clip(p.photographer, 60), link: p.url, alt: clip(p.alt, 120),
+    credit: `Photo: ${clip(p.photographer, 60)} / Pexels`,
+  })).filter(p => p.src && /^https:\/\/images\.pexels\.com\//.test(p.src) && /^https:\/\/www\.pexels\.com\//.test(p.link || ''));
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({ error: 'method_not_allowed' }); }
   if (!allowedOrigin(req)) return res.status(403).json({ error: 'forbidden' });
-  if (!process.env.PEXELS_API_KEY) return res.status(500).json({ error: 'no_key', message: '伺服器還沒設定 PEXELS_API_KEY。' });
 
   const word = clip(req.query.w, 40).trim();
   const reading = clip(req.query.r, 40).trim();
   const meaning = clip(req.query.m, 80).trim();
   if (!word) return res.status(400).json({ error: 'bad_request' });
 
+  const usePexels = process.env.IMAGE_SOURCE === 'pexels' && process.env.PEXELS_API_KEY;
   let query = await photoQuery(word, reading, meaning);
-  let locale = 'en-US';
+  let ai = true;
   if (query === '') {
     res.setHeader('Cache-Control', 'public, s-maxage=2592000');
     return res.status(200).json({ pics: [], abstract: true });
   }
-  if (query === null) { query = word; locale = 'ja-JP'; }   // no Gemini: search the Japanese word itself
+  if (query === null) { query = word; ai = false; }   // no Gemini: search the Japanese word itself
 
   try {
-    const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=6&orientation=landscape&locale=${locale}`;
-    const r = await fetch(url, { headers: { Authorization: process.env.PEXELS_API_KEY } });
-    if (r.status === 429) return res.status(429).json({ error: 'busy', message: '圖片查詢太頻繁，晚點再試。' });
-    if (!r.ok) { console.error('[image]', r.status); return res.status(502).json({ error: 'image_error' }); }
-    const data = await r.json();
-    const pics = (data.photos || []).map(p => ({
-      src: p.src && (p.src.medium || p.src.large),
-      by: clip(p.photographer, 60),
-      link: p.url,
-      alt: clip(p.alt, 120),
-    })).filter(p => p.src && /^https:\/\/images\.pexels\.com\//.test(p.src) && /^https:\/\/www\.pexels\.com\//.test(p.link || ''));
+    const pics = usePexels ? await searchPexels(query, ai ? 'en-US' : 'ja-JP') : await searchCommons(query);
+    // Without Gemini a miss may only mean the Japanese search found nothing: don't let the card remember it.
+    if (!pics.length && !ai) return res.status(503).json({ error: 'no_result_without_ai' });
     res.setHeader('Cache-Control', 'public, s-maxage=604800');
-    return res.status(200).json({ pics, query });
+    return res.status(200).json({ pics, query, source: usePexels ? 'pexels' : 'commons' });
   } catch (e) {
     console.error('[image]', e && e.message);
     return res.status(502).json({ error: 'image_error' });

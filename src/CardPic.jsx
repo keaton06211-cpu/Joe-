@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-// 單字卡背面的相關圖片（Pexels 免費圖庫）。
+// 單字卡背面的相關圖片（預設 Wikimedia Commons，不用金鑰）。
 // 第一次翻到背面才去找，找到的圖片網址存在單字卡上，之後不用再找。
 // 抽象的字（例如 気を抜く、担う）伺服器會判斷「拍不出來」，就只顯示一行小字。
 export const picOf = (w) => (!w.image && !w.picOff && Array.isArray(w.pics) && w.pics.length) ? w.pics[(w.picIdx||0) % w.pics.length] : null;
@@ -41,7 +41,7 @@ export default function CardPic({ word, active, dark, c, onUpdate }) {
         style={{width:"100%",height:110,objectFit:"cover",borderRadius:10,border:`1px solid ${dark?"#333":c.border}`,display:"block"}}/>
       <div style={{display:"flex",alignItems:"center",gap:8,marginTop:3}}>
         <a href={p.link} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()}
-          style={{...small,textDecoration:"none",flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>Photo: {p.by} / Pexels</a>
+          style={{...small,textDecoration:"none",flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.credit || `Photo: ${p.by} / Pexels`}</a>
         {word.pics.length>1 && <button style={btn} onClick={e=>{e.stopPropagation();onUpdate({picIdx:((word.picIdx||0)+1)%word.pics.length});}}>換一張</button>}
         <button style={btn} onClick={e=>{e.stopPropagation();onUpdate({picOff:true});}}>隱藏</button>
       </div>
