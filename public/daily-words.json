@@ -2500,6 +2500,367 @@
           "exampleMeaning": "暑假去加拿大的語言學校上了一個月的課。"
         }
       ]
+    },
+    {
+      "date": "2026-12-29",
+      "source": "Joe 的單字書 第5章 學習 p.104-107",
+      "level": "N2",
+      "words": [
+        {
+          "no": 524,
+          "word": "学ぶ",
+          "reading": "まなぶ",
+          "accent": [
+            0,
+            2
+          ],
+          "meaning": "學習",
+          "pos": "動",
+          "example": "失敗から学ぶことも多い。",
+          "exampleMeaning": "從失敗中也能學到很多。"
+        },
+        {
+          "no": 525,
+          "word": "学習",
+          "reading": "がくしゅう",
+          "accent": [
+            0
+          ],
+          "meaning": "學習（相關：学習法 學習方法）",
+          "pos": "名・する",
+          "example": "寝る前の十五分を単語の学習に使っている。",
+          "exampleMeaning": "把睡前十五分鐘用來背單字。"
+        },
+        {
+          "no": 526,
+          "word": "学力",
+          "reading": "がくりょく",
+          "accent": [
+            2,
+            0
+          ],
+          "meaning": "學力、教育程度",
+          "pos": "名",
+          "example": "毎週の小テストで学力を確かめる。",
+          "exampleMeaning": "用每週的小考確認學力。"
+        },
+        {
+          "no": 527,
+          "word": "教養",
+          "reading": "きょうよう",
+          "accent": [
+            0
+          ],
+          "meaning": "內涵、涵養",
+          "pos": "名",
+          "example": "彼は話し方に教養がにじみ出ている。",
+          "exampleMeaning": "他的說話方式流露出涵養。"
+        },
+        {
+          "no": 528,
+          "word": "参考書",
+          "reading": "さんこうしょ",
+          "accent": [
+            5,
+            0
+          ],
+          "meaning": "參考書（相關：問題集 練習題本）",
+          "pos": "名",
+          "example": "本屋で文法の参考書を一冊選んだ。",
+          "exampleMeaning": "在書店挑了一本文法參考書。"
+        },
+        {
+          "no": 529,
+          "word": "書き込む",
+          "reading": "かきこむ",
+          "accent": [
+            3,
+            0
+          ],
+          "meaning": "寫入、填寫（相關：書き込み 註解、加註）",
+          "pos": "動",
+          "example": "申込書に名前と住所を書き込んだ。",
+          "exampleMeaning": "在申請表上填了姓名和地址。"
+        },
+        {
+          "no": 530,
+          "word": "書き取る",
+          "reading": "かきとる",
+          "accent": [
+            3,
+            0
+          ],
+          "meaning": "聽寫、記下（相關：書き取り 抄寫、聽寫・聞き取る 聽懂、聽力練習）",
+          "pos": "動",
+          "example": "電話で聞いた番号をすぐメモに書き取った。",
+          "exampleMeaning": "把電話裡聽到的號碼馬上記在便條上。"
+        },
+        {
+          "no": 531,
+          "word": "記号",
+          "reading": "きごう",
+          "accent": [
+            0
+          ],
+          "meaning": "符號",
+          "pos": "名",
+          "example": "地図の記号の意味を覚えておくと便利だ。",
+          "exampleMeaning": "記住地圖符號的意思會很方便。"
+        },
+        {
+          "no": 532,
+          "word": "図",
+          "reading": "ず",
+          "accent": [
+            0
+          ],
+          "meaning": "圖、圖表（相關：図形 圖形）",
+          "pos": "名",
+          "example": "作業の流れを図にすると、わかりやすくなる。",
+          "exampleMeaning": "把作業流程畫成圖會比較好懂。"
+        },
+        {
+          "no": 533,
+          "word": "下線",
+          "reading": "かせん",
+          "accent": [
+            0
+          ],
+          "meaning": "底線（＝アンダーライン）",
+          "pos": "名",
+          "example": "わからない単語に下線を引いておいた。",
+          "exampleMeaning": "在不懂的單字下面畫了線。"
+        },
+        {
+          "no": 534,
+          "word": "法則",
+          "reading": "ほうそく",
+          "accent": [
+            0
+          ],
+          "meaning": "定律、法則",
+          "pos": "名",
+          "example": "この現象は自然の法則で説明できる。",
+          "exampleMeaning": "這個現象可以用自然法則來說明。"
+        },
+        {
+          "no": 535,
+          "word": "志す",
+          "reading": "こころざす",
+          "accent": [
+            4
+          ],
+          "meaning": "立志（相關：志 志向、志願）",
+          "pos": "動",
+          "example": "兄は医者を志して、毎晩遅くまで勉強している。",
+          "exampleMeaning": "哥哥立志當醫生，每晚讀書到很晚。"
+        },
+        {
+          "no": 536,
+          "word": "徹夜",
+          "reading": "てつや",
+          "accent": [
+            0
+          ],
+          "meaning": "熬夜、通宵（相關：夜更かし 熬夜）",
+          "pos": "名・する",
+          "example": "締め切りに間に合わせるため、徹夜で資料を作った。",
+          "exampleMeaning": "為了趕上截止日，通宵做資料。"
+        },
+        {
+          "no": 537,
+          "word": "上達",
+          "reading": "じょうたつ",
+          "accent": [
+            0
+          ],
+          "meaning": "進步",
+          "pos": "名・する",
+          "example": "毎日弾いていたら、ギターが少しずつ上達した。",
+          "exampleMeaning": "每天彈，吉他一點一點進步了。"
+        },
+        {
+          "no": 538,
+          "word": "こつこつ",
+          "reading": "こつこつ",
+          "accent": [
+            1
+          ],
+          "meaning": "①勤奮、不斷努力 ②輕敲硬物的聲音",
+          "pos": "副",
+          "example": "こつこつ貯めたお金で、日本旅行に行った。",
+          "exampleMeaning": "用一點一點存下來的錢去了日本旅行。"
+        },
+        {
+          "no": 539,
+          "word": "地道",
+          "reading": "じみち",
+          "accent": [
+            0
+          ],
+          "meaning": "穩健、踏實",
+          "pos": "ナ形",
+          "example": "派手さはないが、彼は地道に結果を出している。",
+          "exampleMeaning": "雖然不起眼，他踏實地做出成果。"
+        },
+        {
+          "no": 540,
+          "word": "根気",
+          "reading": "こんき",
+          "accent": [
+            0
+          ],
+          "meaning": "耐性、毅力（相關：根気強い 很有毅力）",
+          "pos": "名",
+          "example": "古い機械の修理には根気が要る。",
+          "exampleMeaning": "修理老機器需要耐心。"
+        },
+        {
+          "no": 541,
+          "word": "効率的",
+          "reading": "こうりつてき",
+          "accent": [
+            0
+          ],
+          "meaning": "有效率（相關：合理的な 合理的）",
+          "pos": "ナ形",
+          "example": "買い物リストを作ると、効率的に買い物ができる。",
+          "exampleMeaning": "列好購物清單就能有效率地買東西。"
+        },
+        {
+          "no": 542,
+          "word": "旺盛",
+          "reading": "おうせい",
+          "accent": [
+            0
+          ],
+          "meaning": "旺盛、充沛（相關：食欲旺盛な 食慾旺盛）",
+          "pos": "ナ形",
+          "example": "この子は好奇心が旺盛で、何でも質問してくる。",
+          "exampleMeaning": "這孩子好奇心旺盛，什麼都要問。"
+        },
+        {
+          "no": 543,
+          "word": "基礎",
+          "reading": "きそ",
+          "accent": [
+            1,
+            2
+          ],
+          "meaning": "基礎（相關：基礎的な 基礎的）",
+          "pos": "名",
+          "example": "家を建てるときは、基礎の工事が一番大事だ。",
+          "exampleMeaning": "蓋房子時，地基工程最重要。"
+        },
+        {
+          "no": 544,
+          "word": "基本",
+          "reading": "きほん",
+          "accent": [
+            0
+          ],
+          "meaning": "基本（相關：基本的な 基本的）",
+          "pos": "名",
+          "example": "あいさつは人間関係の基本だ。",
+          "exampleMeaning": "打招呼是人際關係的基本。"
+        },
+        {
+          "no": 545,
+          "word": "除く",
+          "reading": "のぞく",
+          "accent": [
+            0
+          ],
+          "meaning": "去除",
+          "pos": "動",
+          "example": "日曜日を除いて、毎日営業しています。",
+          "exampleMeaning": "除了星期天，每天都營業。"
+        },
+        {
+          "no": 546,
+          "word": "現状",
+          "reading": "げんじょう",
+          "accent": [
+            0
+          ],
+          "meaning": "現狀",
+          "pos": "名",
+          "example": "現状を変えるには、まず問題点を知る必要がある。",
+          "exampleMeaning": "要改變現狀，首先要知道問題在哪。"
+        },
+        {
+          "no": 547,
+          "word": "おろそか",
+          "reading": "おろそか",
+          "accent": [
+            2
+          ],
+          "meaning": "馬虎、草率",
+          "pos": "ナ形",
+          "example": "忙しくても、睡眠をおろそかにしないほうがいい。",
+          "exampleMeaning": "再忙也不要忽略睡眠。"
+        },
+        {
+          "no": 548,
+          "word": "可能",
+          "reading": "かのう",
+          "accent": [
+            0
+          ],
+          "meaning": "有可能（相關：↔不可能 不可能・可能性 可能性）",
+          "pos": "名・ナ形",
+          "example": "このアプリなら、オフラインでも使用が可能だ。",
+          "exampleMeaning": "這個 App 離線也能使用。"
+        },
+        {
+          "no": 549,
+          "word": "実現",
+          "reading": "じつげん",
+          "accent": [
+            0
+          ],
+          "meaning": "實現",
+          "pos": "名・する",
+          "example": "長年の計画がついに実現した。",
+          "exampleMeaning": "多年的計畫終於實現了。"
+        },
+        {
+          "no": 550,
+          "word": "混同",
+          "reading": "こんどう",
+          "accent": [
+            0
+          ],
+          "meaning": "混淆（相關：公私混同 公私不分）",
+          "pos": "名・する",
+          "example": "「はし」の意味を混同しないように、アクセントに気をつけよう。",
+          "exampleMeaning": "為了不混淆「はし」的意思，要注意重音。"
+        },
+        {
+          "no": 551,
+          "word": "複数",
+          "reading": "ふくすう",
+          "accent": [
+            3
+          ],
+          "meaning": "複數、多個",
+          "pos": "名",
+          "example": "この問題には複数の答えがある。",
+          "exampleMeaning": "這個問題有多個答案。"
+        },
+        {
+          "no": 552,
+          "word": "活用",
+          "reading": "かつよう",
+          "accent": [
+            0
+          ],
+          "meaning": "活用、運用",
+          "pos": "名・する",
+          "example": "休みの日を活用して、資格の勉強をしている。",
+          "exampleMeaning": "利用假日讀證照。"
+        }
+      ]
     }
   ]
 }
