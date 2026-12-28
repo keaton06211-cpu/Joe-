@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import * as GD from "./googleDrive";
 import AskAI from "./AskAI";
+import QuizPanel, { QUIZ_KEY, loadQuizLog } from "./Quiz";
 import CardPic, { picOf } from "./CardPic";
 import GrammarPanel, { GRAMMAR_KEY, GRAMMAR_IMPORTED_KEY, GRAMMAR_URL, loadGrammar, loadGrammarImported, dailyToGrammar, grammarAsReviewCard, gKey } from "./Grammar";
 
@@ -306,6 +307,7 @@ export default function App() {
   const [delConfirm,   setDelConfirm]   = useState(null);
   const [noteEdit,     setNoteEdit]     = useState(null);   // {id, word, text}
   const [grammar,      setGrammar]      = useState(loadGrammar);
+  const [quizLog,      setQuizLog]      = useState(loadQuizLog);
   const [askOpen,      setAskOpen]      = useState(null);   // {item} — item null = general question
   const [toast,        setToast]        = useState(null);
   const [speaking,     setSpeaking]     = useState(null);
@@ -323,6 +325,8 @@ export default function App() {
   wordsRef.current = words;
   const grammarRef = useRef(grammar);
   grammarRef.current = grammar;
+  const quizRef = useRef(quizLog);
+  quizRef.current = quizLog;
   const dailyBusy = useRef(false);
 
   // ── Persistence ────────────────────────────────────────────────
@@ -332,6 +336,9 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(GRAMMAR_KEY, JSON.stringify(grammar)); } catch {}
   }, [grammar]);
+  useEffect(() => {
+    try { localStorage.setItem(QUIZ_KEY, JSON.stringify(quizLog)); } catch {}
+  }, [quizLog]);
 
   // ── Daily words: fetched on open and whenever the app comes back to the front
   useEffect(() => {
@@ -510,6 +517,16 @@ export default function App() {
   const askWord = (w) => setAskOpen({ item:{ kind:"word", id:w.id, word:w.word, reading:w.reading, meaning:w.meaning, pos:w.posDetail||w.pos } });
   const askGrammar = (g) => setAskOpen({ item:{ kind:"grammar", id:g.id, word:g.pattern, reading:g.connect, meaning:g.meaning } });
 
+  // Daily quiz finished: save the score, and put wrong words back into today's review.
+  function handleQuizFinish(r) {
+    setQuizLog(p => [...p, { ...r, at: new Date().toISOString() }].slice(-200));
+    if (r.wrongIds.length) {
+      const wrong = new Set(r.wrongIds);
+      setWords(p => p.map(w => wrong.has(w.id) ? { ...w, srs:{ stage:0, nextReview:Date.now(), lastReview:w.srs?.lastReview || null } } : w));
+    }
+    scheduleAutoBackup();
+  }
+
   function handleDelete(id) {
     setWords(p=>p.filter(w=>w.id!==id));
     setDelConfirm(null); showToast("已刪除單字");
@@ -544,7 +561,7 @@ export default function App() {
   async function handleBackup() {
     setDriveStatus("saving");
     try {
-      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current});
+      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current,quizLog:quizRef.current});
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       setNeedRelogin(false);
       showToast("☁ 已備份到 Google 雲端硬碟！");
@@ -566,6 +583,7 @@ export default function App() {
       if (!skipConfirm && !window.confirm(`要用雲端備份（${parsed.words.length} 個單字${gCount?`、${gCount} 個文法`:""}${when?"，"+when:""}）取代目前的單字本嗎？`)) return;
       setWords(parsed.words);
       if (Array.isArray(parsed.grammar)) setGrammar(parsed.grammar);
+      if (Array.isArray(parsed.quizLog)) setQuizLog(parsed.quizLog);
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
     } catch (e) {
@@ -589,7 +607,7 @@ export default function App() {
   async function runAutoBackup() {
     if (!GD.signedInEmail()) { setNeedRelogin(true); return; }
     try {
-      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current});
+      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current,quizLog:quizRef.current});
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       setNeedRelogin(false);
       showToast("☁ 已自動備份");
@@ -721,6 +739,7 @@ export default function App() {
                 {cat:"💬 問 AI・圖片・文法",color:"#8B5CF6",bg:dark?"#1E1A2A":"#F5F3FF",border:dark?"#3A2A5A":"#C4B5FD",items:[
                   {q:"怎麼問 AI？",a:"單字卡正面按「💬 問 AI」，AI 會知道你在問哪個字，可以點「用法和例句」「和近義詞的差別」等按鈕，或自己打問題。覺得有用的回答按「📝 存進注記」就會存到這張卡的注記。單字本上方的「💬 問 AI」可以問任何日文問題。AI 用 Google Gemini 的免費額度，問太多時會請你等一下再問。"},
                   {q:"卡片背面的圖片是哪來的？",a:"第一次翻到背面時，App 會到 Wikimedia Commons（維基共享資源，免費、不用金鑰）找和這個字相關的照片，找到後存在卡片上。按「換一張」看下一張，按「隱藏」就不顯示。比較抽象、拍不出來的字（例如 気を抜く）不會配圖。自己上傳的圖片會優先顯示。圖片下方會標示作者和授權，點一下可以看圖片的出處頁。"},
+                  {q:"每日單字考試怎麼用？",a:"點上方「📝 考試」，預設考今天新增的單字（今天沒有就考最近一天，也可以點別的日期）。每個字出一題四選一，題型會混合：漢字選讀音、單字選中文意思、中文選單字。答完會顯示正確答案，可以按 🔊 聽讀音。考完會顯示分數，答錯的字會馬上排進「🔔 今日複習」，也可以按「重考錯的」。每次成績都會存下來，並一起備份到 Google 雲端硬碟。"},
                   {q:"文法怎麼用？",a:"點上方「📖 文法」，每張文法卡有句型、接續方式、中文意思和例句，點一下展開，可以朗讀例句、問 AI、加注記。到期的文法會和單字一起出現在「🔔 今日複習」。文法也會一起備份到 Google 雲端硬碟。"},
                 ]},
                 {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
@@ -867,7 +886,7 @@ export default function App() {
 
         {/* Tab bar */}
         <div style={{display:"flex",gap:0,marginTop:20,borderRadius:16,overflowX:"auto",border:`1px solid ${dark?"#2E2E2E":"#F9A8D4"}`,width:"fit-content",maxWidth:"100%"}}>
-          {[["all","📚 單字本"],["review","🔔 今日複習"+(dueWords.length>0?` (${dueWords.length})`:"")],["grammar","📖 文法"],["write","✍ 手寫"]].map(([key,label])=>(
+          {[["all","📚 單字本"],["review","🔔 今日複習"+(dueWords.length>0?` (${dueWords.length})`:"")],["grammar","📖 文法"],["quiz","📝 考試"],["write","✍ 手寫"]].map(([key,label])=>(
             <button key={key} onClick={()=>{setTab(key);setReviewIdx(0);setReviewFlip(false);}}
               style={{padding:"8px 14px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif",fontWeight:tab===key?700:400,border:"none",transition:"all .2s",whiteSpace:"nowrap",flexShrink:0,
                 background:tab===key?"#EC4899":dark?"#1A1A1A":"#fff",
@@ -894,6 +913,11 @@ export default function App() {
         )}
 
         {/* Handwriting Tab */}
+        {tab==="quiz" && (
+          <QuizPanel words={words} dark={dark} T={T} speak={speak} speaking={speaking}
+            addedDateOf={addedDateOf} today={localDate()} quizLog={quizLog} onFinish={handleQuizFinish}/>
+        )}
+
         {tab==="write" && <HandwritePanel words={words} dark={dark} T={T} speak={speak} speaking={speaking}/>}
 
         {/* All Words Tab */}
