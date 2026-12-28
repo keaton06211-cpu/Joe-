@@ -61,6 +61,7 @@ const STORAGE_KEY  = "joe-tangocho-words-v1";
 const IMPORTED_KEY = "joe-tangocho-daily-imported-v1";
 const DAILY_URL    = "/daily-words.json";
 const AUTO_KEY     = "joe-tangocho-auto-backup-v1";   // "off" turns auto backup off
+const DARK_KEY     = "joe-tangocho-dark-v1";          // "on" = dark mode
 const SYNCED_KEY   = "joe-tangocho-synced-v1";        // set after a backup or restore on this device
 const AUTO_DELAY   = 3000;
 // Added dates are shown only for words added from this day on (Joe's choice).
@@ -267,7 +268,7 @@ function srsStatus(w) {
 function srsBadge(w, dark) {
   const s = srsStatus(w);
   const m = {
-    new:      {label:"未學習", bg:dark?"#2A2A2A":"#F3F4F6", color:dark?"#888":"#6B7280"},
+    new:      {label:"未學習", bg:dark?"#2A2A2A":"#F3F4F6", color:dark?"#A0A0A0":"#666E7B"},
     due:      {label:"需複習", bg:"#FEF2F2",                color:"#EF4444"},
     soon:     {label:"明天到期",bg:"#FFF7ED",               color:"#F59E0B"},
     scheduled:{label:"複習中", bg:dark?"#1A2A1A":"#F0FDF4", color:"#22C55E"},
@@ -311,7 +312,7 @@ export default function App() {
   const [askOpen,      setAskOpen]      = useState(null);   // {item} — item null = general question
   const [toast,        setToast]        = useState(null);
   const [speaking,     setSpeaking]     = useState(null);
-  const [dark,         setDark]         = useState(false);
+  const [dark,         setDark]         = useState(()=>localStorage.getItem(DARK_KEY)==="on");
   const [showQA,       setShowQA]       = useState(false);
   const [driveStatus,  setDriveStatus]  = useState("idle");
   const [googleEmail,  setGoogleEmail]  = useState(GD.signedInEmail);
@@ -433,14 +434,15 @@ export default function App() {
   }, []);
 
   // ── Theme ──────────────────────────────────────────────────────
+  useEffect(() => { localStorage.setItem(DARK_KEY, dark?"on":"off"); }, [dark]);
   const T = dark ? {
     bg:"#0F0F0F", surface:"#1A1A1A", border:"#2E2E2E",
-    text:"#F5F5F5", textSub:"#A0A0A0", textMuted:"#555",
+    text:"#F5F5F5", textSub:"#A0A0A0", textMuted:"#8F8F8F",
     headerBg:"rgba(15,15,15,.92)", modalBg:"#1A1A1A",
   } : {
     bg:"linear-gradient(135deg,#FDF2F8 0%,#EFF6FF 50%,#F0FDF4 100%)",
     surface:"rgba(255,255,255,.97)", border:"#F9A8D4",
-    text:"#1F2937", textSub:"#6B7280", textMuted:"#D1D5DB",
+    text:"#1F2937", textSub:"#4B5563", textMuted:"#666E7B",
     headerBg:"rgba(255,255,255,.75)", modalBg:"#fff",
   };
 
@@ -797,7 +799,7 @@ export default function App() {
               ↓ {driveStatus==="restoring"?"還原中…":"還原"}
             </button>
             <button onClick={toggleAutoBackup}
-              style={{background:dark?"#2E2E2E":"#fff",border:`1px solid ${autoBackup?"#93C5FD":(dark?"#444":"#E5E7EB")}`,borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:autoBackup?(dark?"#93C5FD":"#1E3A8A"):(dark?"#888":"#6B7280"),fontFamily:"sans-serif"}}>
+              style={{background:dark?"#2E2E2E":"#fff",border:`1px solid ${autoBackup?"#93C5FD":(dark?"#444":"#E5E7EB")}`,borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:autoBackup?(dark?"#93C5FD":"#1E3A8A"):(dark?"#A0A0A0":"#666E7B"),fontFamily:"sans-serif"}}>
               ⟳ 自動備份：{autoBackup?"開":"關"}
             </button>
             <button onClick={()=>setShowQA(true)}
@@ -894,7 +896,7 @@ export default function App() {
             <button key={key} onClick={()=>{setTab(key);setReviewIdx(0);setReviewFlip(false);}}
               style={{padding:"8px 14px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif",fontWeight:tab===key?700:400,border:"none",transition:"all .2s",whiteSpace:"nowrap",flexShrink:0,
                 background:tab===key?"#EC4899":dark?"#1A1A1A":"#fff",
-                color:tab===key?"#fff":dark?"#888":"#9CA3AF"}}>
+                color:tab===key?"#fff":dark?"#A0A0A0":"#666E7B"}}>
               {label}
             </button>
           ))}
@@ -950,7 +952,7 @@ export default function App() {
                     fontWeight:act?700:400,transition:"all .15s",
                     background:act?(c?c.bg:dark?"#2E2E2E":"#F9FAFB"):dark?"rgba(255,255,255,.06)":"rgba(255,255,255,.6)",
                     border:act?`1.5px solid ${c?c.border:dark?"#555":"#D1D5DB"}`:`1px solid ${dark?"rgba(255,255,255,.1)":"rgba(0,0,0,.08)"}`,
-                    color:act?(c?c.text:dark?"#F5F5F5":"#374151"):dark?"#888":"#6B7280",
+                    color:act?(c?c.text:dark?"#F5F5F5":"#374151"):dark?"#A0A0A0":"#666E7B",
                   }}>{lv}</button>
                 );
               })}
@@ -984,7 +986,7 @@ export default function App() {
                           <div style={{padding:"14px 16px",display:"flex",flexDirection:"column",height:"calc(100% - 4px)",boxSizing:"border-box"}}>
                             <div style={{display:"flex",gap:5,marginBottom:10,flexWrap:"wrap"}}>
                               <span style={{background:c.bg,color:c.text,border:`1px solid ${c.border}`,borderRadius:7,padding:"2px 9px",fontSize:10,fontFamily:"sans-serif",fontWeight:700}}>{word.level}</span>
-                              <span style={{background:dark?"#2A2A2A":"#F9FAFB",color:dark?"#888":"#6B7280",border:`1px solid ${dark?"#3A3A3A":"#E5E7EB"}`,borderRadius:7,padding:"2px 9px",fontSize:10,fontFamily:"sans-serif"}}>{word.pos}</span>
+                              <span style={{background:dark?"#2A2A2A":"#F9FAFB",color:dark?"#A0A0A0":"#666E7B",border:`1px solid ${dark?"#3A3A3A":"#E5E7EB"}`,borderRadius:7,padding:"2px 9px",fontSize:10,fontFamily:"sans-serif"}}>{word.pos}</span>
                               <span style={{background:badge.bg,color:badge.color,borderRadius:7,padding:"2px 9px",fontSize:10,fontFamily:"sans-serif",fontWeight:600}}>{badge.label}</span>
                               <button className="db" onClick={e=>{e.stopPropagation();setDelConfirm(word.id);}}
                                 style={{marginLeft:"auto",background:"none",border:"none",cursor:"pointer",color:"#FCA5A5",fontSize:13,padding:"0 2px",lineHeight:1}}>✕</button>
@@ -1027,7 +1029,7 @@ export default function App() {
                                 <span lang="ja" style={{fontSize:17,fontWeight:700,color:backText}}>{word.word}</span>
                                 <PitchReading reading={word.reading} accent={word.accent} color={backText} style={{fontSize:12,color:backText,fontFamily:"sans-serif",opacity:.8}}/>
                               </div>
-                              <span style={{fontSize:9,color:backText,opacity:dark?.8:.5,background:dark?"rgba(255,255,255,.08)":"rgba(255,255,255,.5)",borderRadius:5,padding:"1px 7px",fontFamily:"sans-serif"}}>例 文</span>
+                              <span style={{fontSize:9,color:backText,opacity:.8,background:dark?"rgba(255,255,255,.08)":"rgba(255,255,255,.5)",borderRadius:5,padding:"1px 7px",fontFamily:"sans-serif"}}>例 文</span>
                             </div>
                             {word.meaning && (
                               <div style={{fontSize:13,fontWeight:600,color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",marginBottom:8,flexShrink:0}}>{word.meaning}</div>
@@ -1048,15 +1050,15 @@ export default function App() {
                                     <button onClick={e=>{e.stopPropagation();speakText(ex.ja);}}
                                       style={{flexShrink:0,background:c.bg,border:`1px solid ${c.border}`,borderRadius:6,padding:"1px 6px",fontSize:11,cursor:"pointer",color:c.text,lineHeight:1.5}}>🔊</button>
                                   </div>
-                                  {ex.kana && <p lang="ja" style={{fontSize:10,color:dark?"#888":"#9CA3AF",margin:"0 0 2px",lineHeight:1.5,paddingLeft:14}}>{ex.kana}</p>}
-                                  <p style={{fontSize:11,color:dark?"#888":"#6B7280",margin:0,lineHeight:1.5,fontFamily:"sans-serif",paddingLeft:14}}>{ex.zh}</p>
+                                  {ex.kana && <p lang="ja" style={{fontSize:10,color:dark?"#A0A0A0":"#666E7B",margin:"0 0 2px",lineHeight:1.5,paddingLeft:14}}>{ex.kana}</p>}
+                                  <p style={{fontSize:11,color:dark?"#A0A0A0":"#666E7B",margin:0,lineHeight:1.5,fontFamily:"sans-serif",paddingLeft:14}}>{ex.zh}</p>
                                 </div>
                               ))}
                             </div>
                             {word.note && (
                               <div style={{flexShrink:0,marginTop:6,fontSize:11,color:dark?"#DDD":"#374151",fontFamily:"sans-serif",background:dark?"rgba(255,255,255,.07)":"rgba(255,255,255,.72)",borderRadius:9,padding:"6px 9px",whiteSpace:"pre-wrap",maxHeight:60,overflowY:"auto"}}>📝 {word.note}</div>
                             )}
-                            <div style={{textAlign:"right",fontSize:9,color:backText,opacity:dark?.7:.4,marginTop:5,flexShrink:0,fontFamily:"sans-serif"}}>{addedDateOf(word)?`新增 ${addedDateOf(word)}　`:""}← 點擊翻回</div>
+                            <div style={{textAlign:"right",fontSize:9,color:backText,opacity:.8,marginTop:5,flexShrink:0,fontFamily:"sans-serif"}}>{addedDateOf(word)?`新增 ${addedDateOf(word)}　`:""}← 點擊翻回</div>
                           </div>
                         </div>
                       </div>
@@ -1459,7 +1461,7 @@ function QAItem({ q, a, color, bg, border, dark }) {
       <button onClick={()=>setOpen(o=>!o)}
         style={{width:"100%",background:open?bg:dark?"#1E1E1E":"#FAFAFA",border:"none",padding:"10px 13px",display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer",textAlign:"left",gap:8}}>
         <span style={{fontSize:13,fontWeight:600,color:open?color:dark?"#D1D5DB":"#374151",lineHeight:1.4,fontFamily:"sans-serif",flex:1}}>Q. {q}</span>
-        <span style={{fontSize:11,color:open?color:dark?"#555":"#9CA3AF",flexShrink:0,transition:"transform .2s",display:"inline-block",transform:open?"rotate(180deg)":"rotate(0)"}}>▼</span>
+        <span style={{fontSize:11,color:open?color:dark?"#A0A0A0":"#666E7B",flexShrink:0,transition:"transform .2s",display:"inline-block",transform:open?"rotate(180deg)":"rotate(0)"}}>▼</span>
       </button>
       {open && (
         <div style={{background:bg,padding:"9px 13px 11px",borderTop:`1px solid ${border}`}}>
@@ -1476,7 +1478,7 @@ function QAItem({ q, a, color, bg, border, dark }) {
 function Field({ label, error, children, style, dark }) {
   return (
     <div style={style}>
-      <label style={{display:"block",fontSize:11,color:error?"#EF4444":dark?"#888":"#6B7280",marginBottom:5,fontFamily:"sans-serif"}}>{label}</label>
+      <label style={{display:"block",fontSize:11,color:error?"#EF4444":dark?"#A0A0A0":"#666E7B",marginBottom:5,fontFamily:"sans-serif"}}>{label}</label>
       {children}
       {error && <p style={{fontSize:11,color:"#EF4444",margin:"3px 0 0",fontFamily:"sans-serif"}}>{error}</p>}
     </div>
