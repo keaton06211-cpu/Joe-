@@ -469,6 +469,9 @@ export default function App() {
   }
 
   const filtered = filter==="全部" ? words : words.filter(w=>w.level===filter);
+  const todayStr = localDate();
+  const todayWords = words.filter(w=>addedDateOf(w)===todayStr);
+  const shown = tab==="today" ? todayWords : filtered;
   const isDue = (w) => { const s=srsStatus(w); return s==="due"||s==="new"; };
   const dueWords = [...words.filter(isDue), ...grammar.filter(isDue).map(grammarAsReviewCard)];
 
@@ -739,6 +742,7 @@ export default function App() {
                 {cat:"💬 問 AI・圖片・文法",color:"#8B5CF6",bg:dark?"#1E1A2A":"#F5F3FF",border:dark?"#3A2A5A":"#C4B5FD",items:[
                   {q:"怎麼問 AI？",a:"單字卡正面按「💬 問 AI」，AI 會知道你在問哪個字，可以點「用法和例句」「和近義詞的差別」等按鈕，或自己打問題。覺得有用的回答按「📝 存進注記」就會存到這張卡的注記。單字本上方的「💬 問 AI」可以問任何日文問題。AI 用 Google Gemini 的免費額度，問太多時會請你等一下再問。"},
                   {q:"卡片背面的圖片是哪來的？",a:"第一次翻到背面時，App 會到 Wikimedia Commons（維基共享資源，免費、不用金鑰）找和這個字相關的照片，找到後存在卡片上。按「換一張」看下一張，按「隱藏」就不顯示。比較抽象、拍不出來的字（例如 気を抜く）不會配圖。自己上傳的圖片會優先顯示。圖片下方會標示作者和授權，點一下可以看圖片的出處頁。"},
+                  {q:"今日新增在哪裡看？",a:"點上方「🌱 今日新增」，只會顯示今天新增的單字，卡片和單字本一樣可以翻面、朗讀、問 AI、加注記。按「📝 考今天的字」可以直接考這些字。"},
                   {q:"每日單字考試怎麼用？",a:"點上方「📝 考試」，預設考今天新增的單字（今天沒有就考最近一天，也可以點別的日期）。每個字出一題四選一，題型會混合：漢字選讀音、單字選中文意思、中文選單字。答完會顯示正確答案，可以按 🔊 聽讀音。考完會顯示分數，答錯的字會馬上排進「🔔 今日複習」，也可以按「重考錯的」。每次成績都會存下來，並一起備份到 Google 雲端硬碟。"},
                   {q:"文法怎麼用？",a:"點上方「📖 文法」，每張文法卡有句型、接續方式、中文意思和例句，點一下展開，可以朗讀例句、問 AI、加注記。到期的文法會和單字一起出現在「🔔 今日複習」。文法也會一起備份到 Google 雲端硬碟。"},
                 ]},
@@ -886,7 +890,7 @@ export default function App() {
 
         {/* Tab bar */}
         <div style={{display:"flex",gap:0,marginTop:20,borderRadius:16,overflowX:"auto",border:`1px solid ${dark?"#2E2E2E":"#F9A8D4"}`,width:"fit-content",maxWidth:"100%"}}>
-          {[["all","📚 單字本"],["review","🔔 今日複習"+(dueWords.length>0?` (${dueWords.length})`:"")],["grammar","📖 文法"],["quiz","📝 考試"],["write","✍ 手寫"]].map(([key,label])=>(
+          {[["all","📚 單字本"],["today","🌱 今日新增"+(todayWords.length>0?` (${todayWords.length})`:"")],["review","🔔 今日複習"+(dueWords.length>0?` (${dueWords.length})`:"")],["grammar","📖 文法"],["quiz","📝 考試"],["write","✍ 手寫"]].map(([key,label])=>(
             <button key={key} onClick={()=>{setTab(key);setReviewIdx(0);setReviewFlip(false);}}
               style={{padding:"8px 14px",fontSize:13,cursor:"pointer",fontFamily:"sans-serif",fontWeight:tab===key?700:400,border:"none",transition:"all .2s",whiteSpace:"nowrap",flexShrink:0,
                 background:tab===key?"#EC4899":dark?"#1A1A1A":"#fff",
@@ -921,10 +925,21 @@ export default function App() {
         {tab==="write" && <HandwritePanel words={words} dark={dark} T={T} speak={speak} speaking={speaking}/>}
 
         {/* All Words Tab */}
-        {tab==="all" && (
+        {(tab==="all"||tab==="today") && (
           <div>
+            {/* Today header */}
+            {tab==="today" && (
+              <div style={{marginTop:18,display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",fontFamily:"sans-serif"}}>
+                <span style={{fontSize:14,fontWeight:700,color:dark?"#F9A8D4":"#831843"}}>🌱 今天新增 {todayWords.length} 個單字</span>
+                <span style={{fontSize:11,color:T.textSub}}>{todayStr}</span>
+                {todayWords.length>0 && (
+                  <button onClick={()=>setTab("quiz")}
+                    style={{marginLeft:"auto",background:"#EC4899",color:"#fff",border:"none",borderRadius:14,padding:"6px 14px",fontSize:12,cursor:"pointer",fontWeight:600}}>📝 考今天的字</button>
+                )}
+              </div>
+            )}
             {/* Filter */}
-            <div style={{marginTop:18,display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
+            {tab==="all" && <div style={{marginTop:18,display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
               <span style={{fontSize:11,color:T.textSub,fontFamily:"sans-serif"}}>篩選：</span>
               {JLPT_LEVELS.map(lv=>{
                 const act=filter===lv;
@@ -942,17 +957,17 @@ export default function App() {
               <span style={{marginLeft:"auto",fontSize:11,color:T.textSub,fontFamily:"sans-serif"}}>{filtered.length} 個單字</span>
               <button onClick={()=>setAskOpen({item:null})}
                 style={{background:dark?"#2E2E2E":"#fff",border:"1px solid #F9A8D4",borderRadius:14,padding:"5px 12px",fontSize:12,cursor:"pointer",color:dark?"#F9A8D4":"#9D174D",fontFamily:"sans-serif"}}>💬 問 AI</button>
-            </div>
+            </div>}
 
             {/* Cards */}
-            {filtered.length===0 ? (
+            {shown.length===0 ? (
               <div style={{textAlign:"center",padding:"60px 0"}}>
                 <div style={{fontSize:36,marginBottom:12}}>✿</div>
-                <p style={{color:T.textSub,fontFamily:"sans-serif",fontSize:14}}>此等級尚無單字，快去新增吧！</p>
+                <p style={{color:T.textSub,fontFamily:"sans-serif",fontSize:14}}>{tab==="today" ? "今天還沒有新增單字。傳今天的單字給我，或按「+ 新增」自己加。" : "此等級尚無單字，快去新增吧！"}</p>
               </div>
             ) : (
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(210px,1fr))",gap:16,marginTop:16}}>
-                {filtered.map(word=>{
+                {shown.map(word=>{
                   const c=LC[word.level];
                   const isFlipped=flipped[word.id];
                   const badge=srsBadge(word,dark);
