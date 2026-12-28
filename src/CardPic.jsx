@@ -22,8 +22,8 @@ export default function CardPic({ word, active, dark, c, onUpdate }) {
   }, [needFetch]);
 
   if (word.image) return null;
-  const small = {fontSize:10,color:c.text,opacity:.55,fontFamily:"sans-serif"};
-  const btn = {background:"none",border:"none",padding:0,cursor:"pointer",fontSize:10,color:c.text,opacity:.7,fontFamily:"sans-serif"};
+  const small = {fontSize:10,color:dark?c.border:c.text,opacity:dark?.8:.55,fontFamily:"sans-serif"};
+  const btn = {background:"none",border:"none",padding:0,cursor:"pointer",fontSize:10,color:dark?c.border:c.text,opacity:dark?.9:.7,fontFamily:"sans-serif"};
 
   if (word.picOff) return (
     <div style={{flexShrink:0,marginBottom:6,textAlign:"right"}}>

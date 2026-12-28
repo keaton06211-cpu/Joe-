@@ -122,19 +122,19 @@ export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadg
                   <span style={{background:badge.bg,color:badge.color,borderRadius:7,padding:"2px 8px",fontSize:10,fontWeight:600}}>{badge.label}</span>
                   <span style={{marginLeft:"auto",fontSize:10,color:T.textMuted}}>{isOpen?"▲ 收起":"▼ 展開"}</span>
                 </div>
-                <div style={{fontSize:20,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",lineHeight:1.4}}>{g.pattern}</div>
+                <div lang="ja" style={{fontSize:20,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",lineHeight:1.4}}>{g.pattern}</div>
                 <div style={{fontSize:13,fontWeight:600,color:dark?"#DDD":"#374151",marginTop:4}}>{g.meaning}</div>
 
                 {isOpen && (
                   <div onClick={e=>e.stopPropagation()} style={{marginTop:10,display:"flex",flexDirection:"column",gap:8,cursor:"default"}}>
-                    {g.connect && <div style={{fontSize:12,color:c.text,background:dark?"rgba(255,255,255,.06)":c.bg,borderRadius:9,padding:"6px 9px"}}><b>接續</b>　{g.connect}</div>}
+                    {g.connect && <div style={{fontSize:12,color:dark?c.border:c.text,background:dark?"rgba(255,255,255,.06)":c.bg,borderRadius:9,padding:"6px 9px"}}><b>接續</b>　{g.connect}</div>}
                     {(g.examples||[]).map((ex,i)=>(
                       <div key={i} style={{background:dark?"rgba(255,255,255,.06)":"#F9FAFB",borderRadius:9,padding:"7px 10px",borderLeft:`3px solid ${c.dot}`}}>
                         <div style={{display:"flex",gap:6,alignItems:"flex-start"}}>
-                          <p style={{flex:1,fontSize:13,margin:"0 0 2px",lineHeight:1.6,color:dark?"#E5E5E5":"#1F2937"}}>{ex.ja}</p>
+                          <p lang="ja" style={{flex:1,fontSize:13,margin:"0 0 2px",lineHeight:1.6,color:dark?"#E5E5E5":"#1F2937"}}>{ex.ja}</p>
                           <button onClick={()=>speakText(ex.ja)} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,padding:0}}>🔊</button>
                         </div>
-                        {ex.kana && <p style={{fontSize:11,color:T.textSub,margin:"0 0 2px",lineHeight:1.5}}>{ex.kana}</p>}
+                        {ex.kana && <p lang="ja" style={{fontSize:11,color:T.textSub,margin:"0 0 2px",lineHeight:1.5}}>{ex.kana}</p>}
                         <p style={{fontSize:11,color:T.textSub,margin:0}}>{ex.zh}</p>
                       </div>
                     ))}

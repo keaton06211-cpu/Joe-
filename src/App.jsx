@@ -119,12 +119,12 @@ function isHigh(n, j) {
 }
 function PitchReading({ reading, accent, color, style }) {
   const acc = parseAccent(accent);
-  if (!acc.length) return <span style={style}>{reading}</span>;
+  if (!acc.length) return <span lang="ja" style={style}>{reading}</span>;
   const m = morae(reading);
   const line = `2px solid ${color}`;
   const none = "2px solid transparent";
   return (
-    <span style={{...style, display:"inline-flex", flexWrap:"wrap", alignItems:"center"}} title="重音">
+    <span lang="ja" style={{...style, display:"inline-flex", flexWrap:"wrap", alignItems:"center"}} title="重音">
       {acc.map((n,i)=>(
         <span key={i} style={{display:"inline-flex", alignItems:"stretch"}}>
           {i>0 && <span style={{margin:"0 6px", opacity:.45}}>/</span>}
@@ -969,6 +969,7 @@ export default function App() {
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(210px,1fr))",gap:16,marginTop:16}}>
                 {shown.map(word=>{
                   const c=LC[word.level];
+                  const backText=dark?c.border:c.text;
                   const isFlipped=flipped[word.id];
                   const badge=srsBadge(word,dark);
                   const cardH=(word.image||picOf(word))?440:380;
@@ -989,7 +990,7 @@ export default function App() {
                                 style={{marginLeft:"auto",background:"none",border:"none",cursor:"pointer",color:"#FCA5A5",fontSize:13,padding:"0 2px",lineHeight:1}}>✕</button>
                             </div>
                             <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:10}}>
-                              <span style={{fontSize:56,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,textAlign:"center"}}>{word.word}</span>
+                              <span lang="ja" style={{fontSize:56,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,textAlign:"center"}}>{word.word}</span>
                               <div style={{display:"flex",alignItems:"center",gap:8}}>
                                 <PitchReading reading={word.reading} accent={word.accent} color={dark?"#F9A8D4":"#BE185D"} style={{fontSize:17,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:1}}/>
                                 <span onClick={e=>{e.stopPropagation();speak(word.word,word.reading,word.id);}}
@@ -1023,10 +1024,10 @@ export default function App() {
                           <div style={{padding:"12px 14px",display:"flex",flexDirection:"column",height:"calc(100% - 4px)",boxSizing:"border-box"}}>
                             <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:8,flexShrink:0}}>
                               <div style={{display:"flex",alignItems:"baseline",gap:7}}>
-                                <span style={{fontSize:17,fontWeight:700,color:c.text}}>{word.word}</span>
-                                <PitchReading reading={word.reading} accent={word.accent} color={c.text} style={{fontSize:12,color:c.text,fontFamily:"sans-serif",opacity:.8}}/>
+                                <span lang="ja" style={{fontSize:17,fontWeight:700,color:backText}}>{word.word}</span>
+                                <PitchReading reading={word.reading} accent={word.accent} color={backText} style={{fontSize:12,color:backText,fontFamily:"sans-serif",opacity:.8}}/>
                               </div>
-                              <span style={{fontSize:9,color:c.text,opacity:.5,background:"rgba(255,255,255,.5)",borderRadius:5,padding:"1px 7px",fontFamily:"sans-serif"}}>例 文</span>
+                              <span style={{fontSize:9,color:backText,opacity:dark?.8:.5,background:dark?"rgba(255,255,255,.08)":"rgba(255,255,255,.5)",borderRadius:5,padding:"1px 7px",fontFamily:"sans-serif"}}>例 文</span>
                             </div>
                             {word.meaning && (
                               <div style={{fontSize:13,fontWeight:600,color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",marginBottom:8,flexShrink:0}}>{word.meaning}</div>
@@ -1041,13 +1042,13 @@ export default function App() {
                               {word.examples.map((ex,i)=>(
                                 <div key={i} style={{background:dark?"rgba(255,255,255,.07)":"rgba(255,255,255,.72)",borderRadius:9,padding:"7px 10px",borderLeft:`3px solid ${c.dot}`,flexShrink:0}}>
                                   <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:5}}>
-                                    <p style={{fontSize:12,color:dark?"#E5E5E5":"#1F2937",margin:"0 0 2px",lineHeight:1.6,flex:1}}>
+                                    <p lang="ja" style={{fontSize:12,color:dark?"#E5E5E5":"#1F2937",margin:"0 0 2px",lineHeight:1.6,flex:1}}>
                                       <span style={{fontSize:9,color:c.dot,fontWeight:700,marginRight:4,fontFamily:"sans-serif"}}>#{i+1}</span>{ex.ja}
                                     </p>
                                     <button onClick={e=>{e.stopPropagation();speakText(ex.ja);}}
                                       style={{flexShrink:0,background:c.bg,border:`1px solid ${c.border}`,borderRadius:6,padding:"1px 6px",fontSize:11,cursor:"pointer",color:c.text,lineHeight:1.5}}>🔊</button>
                                   </div>
-                                  {ex.kana && <p style={{fontSize:10,color:dark?"#888":"#9CA3AF",margin:"0 0 2px",lineHeight:1.5,paddingLeft:14}}>{ex.kana}</p>}
+                                  {ex.kana && <p lang="ja" style={{fontSize:10,color:dark?"#888":"#9CA3AF",margin:"0 0 2px",lineHeight:1.5,paddingLeft:14}}>{ex.kana}</p>}
                                   <p style={{fontSize:11,color:dark?"#888":"#6B7280",margin:0,lineHeight:1.5,fontFamily:"sans-serif",paddingLeft:14}}>{ex.zh}</p>
                                 </div>
                               ))}
@@ -1055,7 +1056,7 @@ export default function App() {
                             {word.note && (
                               <div style={{flexShrink:0,marginTop:6,fontSize:11,color:dark?"#DDD":"#374151",fontFamily:"sans-serif",background:dark?"rgba(255,255,255,.07)":"rgba(255,255,255,.72)",borderRadius:9,padding:"6px 9px",whiteSpace:"pre-wrap",maxHeight:60,overflowY:"auto"}}>📝 {word.note}</div>
                             )}
-                            <div style={{textAlign:"right",fontSize:9,color:c.text,opacity:.4,marginTop:5,flexShrink:0,fontFamily:"sans-serif"}}>{addedDateOf(word)?`新增 ${addedDateOf(word)}　`:""}← 點擊翻回</div>
+                            <div style={{textAlign:"right",fontSize:9,color:backText,opacity:dark?.7:.4,marginTop:5,flexShrink:0,fontFamily:"sans-serif"}}>{addedDateOf(word)?`新增 ${addedDateOf(word)}　`:""}← 點擊翻回</div>
                           </div>
                         </div>
                       </div>
@@ -1221,7 +1222,7 @@ function HandwritePanel({ words, dark, T, speak, speaking }) {
           <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none",
             fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",fontSize:word.word.length>3?64:96,fontWeight:700,
             color: shown ? (dark?"rgba(249,168,212,.55)":"rgba(236,72,153,.35)") : (dark?"rgba(255,255,255,.12)":"rgba(0,0,0,.08)")}}>
-            {word.word}
+            <span lang="ja">{word.word}</span>
           </div>
         )}
         <canvas ref={canvasRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}
@@ -1241,7 +1242,7 @@ function HandwritePanel({ words, dark, T, speak, speaking }) {
             {points===null ? "還沒有寫字，沒有分數" : `形狀相似度 ${points} 分　${points>=80?"很像！":points>=60?"差不多，再寫工整一點":"再練練看"}`}
           </div>
           <div style={{textAlign:"center",fontSize:13,color:T.textSub,marginBottom:8}}>
-            正確寫法：<span style={{fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",fontSize:30,fontWeight:700,color:T.text,marginLeft:6}}>{word.word}</span>
+            正確寫法：<span lang="ja" style={{fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",fontSize:30,fontWeight:700,color:T.text,marginLeft:6}}>{word.word}</span>
           </div>
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
             <button onClick={()=>next(false)} style={{...btn,background:dark?"#2A1A1A":"#FEF2F2",border:"1.5px solid #FCA5A5",color:"#EF4444"}}>✗ 寫錯了</button>
@@ -1395,7 +1396,7 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
             <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:16}}>
               <span style={{background:badge.bg,color:badge.color,borderRadius:10,padding:"3px 12px",fontSize:11,fontFamily:"sans-serif",fontWeight:600}}>{badge.label}</span>
               <div style={{display:"flex",alignItems:"center",gap:6}}>
-                <span style={{fontSize:68,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1}}>{word.word}</span>
+                <span lang="ja" style={{fontSize:68,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1}}>{word.word}</span>
                 <Speaker size={22} active={speaking===word.id} onPress={()=>speak(word.word,word.reading,word.id)}/>
               </div>
               <div style={{color:T.textMuted,fontSize:12,fontFamily:"sans-serif"}}>點擊翻面查看讀音與例句</div>
@@ -1403,7 +1404,7 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
           ) : (
             <div style={{flex:1,display:"flex",flexDirection:"column",gap:12}}>
               <div style={{textAlign:"center"}}>
-                <div style={{fontSize:44,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,marginBottom:6}}>{word.word}</div>
+                <div lang="ja" style={{fontSize:44,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",lineHeight:1,marginBottom:6}}>{word.word}</div>
                 <div style={{display:"flex",justifyContent:"center",alignItems:"center",gap:4}}><PitchReading reading={word.reading} accent={word.accent} color={dark?"#F9A8D4":"#BE185D"} style={{fontSize:19,color:"#EC4899",fontFamily:"sans-serif",letterSpacing:1}}/><Speaker active={speaking===word.id} onPress={()=>speak(word.word,word.reading,word.id)}/></div>
                 {word.meaning && <div style={{fontSize:16,fontWeight:600,color:dark?"#F5F5F5":"#1F2937",fontFamily:"sans-serif",marginTop:8}}>{word.meaning}</div>}
                 <div style={{fontSize:12,color:T.textSub,fontFamily:"sans-serif",marginTop:4}}>{word.posDetail||word.pos} · {word.level}</div>
@@ -1414,10 +1415,10 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
                 {word.examples.slice(0,2).map((ex,i)=>(
                   <div key={i} style={{background:dark?"rgba(255,255,255,.06)":c.bg,borderRadius:9,padding:"8px 11px",borderLeft:`3px solid ${c.dot}`}}>
                     <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:6}}>
-                      <p style={{fontSize:13,color:dark?"#E5E5E5":"#1F2937",margin:"0 0 2px",lineHeight:1.6,flex:1}}>{ex.ja}</p>
+                      <p lang="ja" style={{fontSize:13,color:dark?"#E5E5E5":"#1F2937",margin:"0 0 2px",lineHeight:1.6,flex:1}}>{ex.ja}</p>
                       <Speaker size={15} onPress={()=>speakText(ex.ja)}/>
                     </div>
-                    {ex.kana && <p style={{fontSize:11,color:T.textSub,margin:"0 0 2px",lineHeight:1.5}}>{ex.kana}</p>}
+                    {ex.kana && <p lang="ja" style={{fontSize:11,color:T.textSub,margin:"0 0 2px",lineHeight:1.5}}>{ex.kana}</p>}
                     <p style={{fontSize:11,color:T.textSub,margin:0,fontFamily:"sans-serif"}}>{ex.zh}</p>
                   </div>
                 ))}
