@@ -103,7 +103,7 @@ export default function QuizPanel({ words, dark, T, speak, speaking, addedDateOf
             <div style={{ textAlign: "left", display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
               {wrong.map(w => (
                 <div key={w.id} style={{ background: dark ? "#2A1A1A" : "#FEF2F2", borderRadius: 10, padding: "8px 12px", fontSize: 14, color: T.text }}>
-                  <b>{w.word}</b>　<span style={{ color: T.textSub }}>{w.reading}</span>　{shortMeaning(w.meaning)}
+                  <b lang="ja">{w.word}</b>　<span lang="ja" style={{ color: T.textSub }}>{w.reading}</span>　{shortMeaning(w.meaning)}
                 </div>
               ))}
             </div>
@@ -131,14 +131,14 @@ export default function QuizPanel({ words, dark, T, speak, speaking, addedDateOf
       </div>
       <div style={card}>
         <div style={{ fontSize: 12, color: T.textSub, marginBottom: 10 }}>{PROMPT[q.type]}</div>
-        <div style={{ fontSize: q.type === "word" ? 22 : 46, fontWeight: 700, color: T.text, textAlign: "center", margin: "10px 0 18px", lineHeight: 1.3, fontFamily: q.type === "word" ? "sans-serif" : "'Noto Serif JP','Hiragino Mincho ProN',serif" }}>{shown}</div>
+        <div lang={q.type === "word" ? undefined : "ja"} style={{ fontSize: q.type === "word" ? 22 : 46, fontWeight: 700, color: T.text, textAlign: "center", margin: "10px 0 18px", lineHeight: 1.3, fontFamily: q.type === "word" ? "sans-serif" : "'Noto Serif JP','Hiragino Mincho ProN',serif" }}>{shown}</div>
         <div style={{ display: "grid", gap: 8 }}>
           {q.choices.map(c => {
             const isAns = c === q.answer, isPick = c === picked;
             const bg = picked === null ? (dark ? "#242424" : "#F9FAFB") : isAns ? (dark ? "#14532D" : "#DCFCE7") : isPick ? (dark ? "#4A1A1A" : "#FEE2E2") : (dark ? "#242424" : "#F9FAFB");
             const bd = picked === null ? (dark ? "#3A3A3A" : "#E5E7EB") : isAns ? "#22C55E" : isPick ? "#EF4444" : (dark ? "#3A3A3A" : "#E5E7EB");
             return (
-              <button key={c} onClick={() => choose(c)} disabled={picked !== null}
+              <button key={c} lang={q.type === "meaning" ? undefined : "ja"} onClick={() => choose(c)} disabled={picked !== null}
                 style={{ textAlign: "left", background: bg, border: `1.5px solid ${bd}`, borderRadius: 12, padding: "12px 14px", fontSize: 16, color: T.text, cursor: picked === null ? "pointer" : "default", fontFamily: q.type === "meaning" ? "sans-serif" : "'Noto Serif JP','Hiragino Mincho ProN',serif" }}>
                 {isAns && picked !== null ? "✓ " : isPick && !isAns ? "✗ " : ""}{c}
               </button>
@@ -147,7 +147,7 @@ export default function QuizPanel({ words, dark, T, speak, speaking, addedDateOf
         </div>
         {picked !== null && (
           <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 12, background: dark ? "#242424" : "#FDF2F8", fontSize: 14, color: T.text, display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{ flex: 1 }}><b>{q.w.word}</b>（{q.w.reading}）{q.w.meaning}</div>
+            <div style={{ flex: 1 }}><b lang="ja">{q.w.word}</b>（<span lang="ja">{q.w.reading}</span>）{q.w.meaning}</div>
             <button onClick={() => speak(q.w.word, q.w.reading, q.w.id)} style={{ background: "none", border: "none", fontSize: 18, cursor: "pointer", opacity: speaking === q.w.id ? 1 : .7 }}>🔊</button>
           </div>
         )}
