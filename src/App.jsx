@@ -376,9 +376,15 @@ export default function App() {
         if (!r.ok) return;
         const data = await r.json();
         const imported = loadGrammarImported();
-        const { fresh, seen } = dailyToGrammar(data, grammarRef.current, imported, localDate());
+        const { fresh, seen, dates } = dailyToGrammar(data, grammarRef.current, imported, localDate());
         seen.forEach(k=>imported.add(k));
         try { localStorage.setItem(GRAMMAR_IMPORTED_KEY, JSON.stringify([...imported])); } catch {}
+        // Fix the added date of grammar already on this device (keeps notes and review data).
+        const fixDate = (g) => dates[gKey(g)] && g.addedDate !== dates[gKey(g)];
+        if (grammarRef.current.some(fixDate)) {
+          setGrammar(p => p.map(g => fixDate(g) ? {...g, addedDate:dates[gKey(g)]} : g));
+          if (!fresh.length) scheduleAutoBackup();
+        }
         if (fresh.length) {
           setGrammar(p => [...fresh.filter(g=>!p.some(x=>x.pattern===g.pattern)), ...p]);
           showToast(`📖 新增了 ${fresh.length} 個文法！`);
@@ -746,7 +752,7 @@ export default function App() {
                   {q:"卡片背面的圖片是哪來的？",a:"第一次翻到背面時，App 會到 Wikimedia Commons（維基共享資源，免費、不用金鑰）找和這個字相關的照片，找到後存在卡片上。按「換一張」看下一張，按「隱藏」就不顯示。比較抽象、拍不出來的字（例如 気を抜く）不會配圖。自己上傳的圖片會優先顯示。圖片下方會標示作者和授權，點一下可以看圖片的出處頁。"},
                   {q:"今日新增在哪裡看？",a:"點上方「🌱 今日新增」，只會顯示今天新增的單字，卡片和單字本一樣可以翻面、朗讀、問 AI、加注記。按「📝 考今天的字」可以直接考這些字。"},
                   {q:"每日單字考試怎麼用？",a:"點上方「📝 考試」，預設考今天新增的單字（今天沒有就考最近一天，也可以點別的日期）。每個字出一題四選一，題型會混合：漢字選讀音、單字選中文意思、中文選單字。答完會顯示正確答案，可以按 🔊 聽讀音。考完會顯示分數，答錯的字會馬上排進「🔔 今日複習」，也可以按「重考錯的」。每次成績都會存下來，並一起備份到 Google 雲端硬碟。"},
-                  {q:"文法怎麼用？",a:"點上方「📖 文法」，每張文法卡有句型、接續方式、中文意思和例句，點一下展開，可以朗讀例句、問 AI、加注記。到期的文法會和單字一起出現在「🔔 今日複習」。文法也會一起備份到 Google 雲端硬碟。"},
+                  {q:"文法怎麼用？",a:"點上方「📖 文法」，每張文法卡有句型、接續方式、中文意思和例句，點一下展開，可以朗讀例句、問 AI、加注記。卡片下方會顯示新增日期。到期的文法會和單字一起出現在「🔔 今日複習」。文法也會一起備份到 Google 雲端硬碟。"},
                 ]},
                 {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
                   {q:"如何備份？",a:"先點「G 登入 Google」，再點「☁ 備份」，資料會存到 Google 雲端硬碟的 joe_tangocho_backup.json。之後每次備份都會更新同一個檔案。"},

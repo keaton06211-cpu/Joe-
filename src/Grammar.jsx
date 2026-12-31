@@ -13,33 +13,36 @@ export function loadGrammarImported() {
   try { return new Set(JSON.parse(localStorage.getItem(GRAMMAR_IMPORTED_KEY)) || []); } catch { return new Set(); }
 }
 export const gKey = (g) => (g.pattern || "").replace(/\s/g, "");
+// The day a grammar point was added (taught), shown on its card.
+export const gAddedDate = (g) => g.addedDate || g.createdAt || "";
 
 // Turns daily-grammar.json into new grammar cards, skipping ones already there or imported once.
 export function dailyToGrammar(data, existing, imported, today) {
   const have = new Set(existing.map(gKey));
-  const fresh = [], seen = [];
+  const fresh = [], seen = [], dates = {};
   for (const b of (data && Array.isArray(data.batches) ? data.batches : [])) {
     if (!b || !b.date || b.date > today || !Array.isArray(b.items)) continue;
     for (const it of b.items) {
       if (!it || !it.pattern) continue;
       const key = gKey(it);
       seen.push(key);
+      if (it.addedDate) dates[key] = it.addedDate;
       if (imported.has(key) || have.has(key)) continue;
       have.add(key);
       fresh.push({
         id:`g${b.date}-${it.no ?? fresh.length}`, kind:"grammar",
         pattern:it.pattern, connect:it.connect||"", meaning:it.meaning||"", level:it.level||b.level||"N2",
         examples:it.example ? [{ja:it.example, zh:it.exampleMeaning||"", ...(it.exampleReading ? {kana:it.exampleReading} : {})}] : [],
-        source:b.source||"", addedDate:b.date, createdAt:today,
+        source:b.source||"", addedDate:it.addedDate||b.date, createdAt:today,
       });
     }
   }
-  return { fresh, seen };
+  return { fresh, seen, dates };
 }
 
 // Shape a grammar card like a word card so 今日複習 can show it.
 export function grammarAsReviewCard(g) {
-  return { ...g, isGrammar:true, word:g.pattern, reading:"", accent:[], pos:"文法",
+  return { ...g, isGrammar:true, word:g.pattern, reading:"", accent:[], pos:"文法", createdAt:gAddedDate(g),
     posDetail: g.connect ? `文法 · 接續：${g.connect}` : "文法", examples:g.examples||[] };
 }
 
@@ -124,6 +127,7 @@ export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadg
                 </div>
                 <div lang="ja" style={{fontSize:20,fontWeight:700,color:dark?"#F5F5F5":"#1F2937",fontFamily:"'Noto Serif JP','Hiragino Mincho ProN',serif",lineHeight:1.4}}>{g.pattern}</div>
                 <div style={{fontSize:13,fontWeight:600,color:dark?"#DDD":"#374151",marginTop:4}}>{g.meaning}</div>
+                {gAddedDate(g) && <div style={{fontSize:10,color:T.textMuted,marginTop:6,textAlign:"right"}}>新增 {gAddedDate(g)}</div>}
 
                 {isOpen && (
                   <div onClick={e=>e.stopPropagation()} style={{marginTop:10,display:"flex",flexDirection:"column",gap:8,cursor:"default"}}>
