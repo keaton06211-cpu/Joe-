@@ -3181,6 +3181,390 @@
           "exampleMeaning": "重要文件最好用確定能送達的方式寄。"
         }
       ]
+    },
+    {
+      "date": "2026-12-31",
+      "source": "Joe 的單字書 第5章 大學・研究所 p.112-116",
+      "level": "N2",
+      "words": [
+        {
+          "no": 579,
+          "word": "受講",
+          "reading": "じゅこう",
+          "accent": [
+            0
+          ],
+          "meaning": "上課、聽講",
+          "pos": "名・する",
+          "example": "週末にオンラインで経営の講座を受講している。",
+          "exampleMeaning": "週末在線上修經營課程。"
+        },
+        {
+          "no": 580,
+          "word": "書き留める",
+          "reading": "かきとめる",
+          "accent": [
+            4,
+            0
+          ],
+          "meaning": "記下來",
+          "pos": "動",
+          "example": "思いついたアイデアは、すぐ手帳に書き留める。",
+          "exampleMeaning": "想到的點子馬上記在手帳上。"
+        },
+        {
+          "no": 581,
+          "word": "目標",
+          "reading": "もくひょう",
+          "accent": [
+            0
+          ],
+          "meaning": "目標",
+          "pos": "名",
+          "example": "今年の目標は、N2に合格することだ。",
+          "exampleMeaning": "今年的目標是考過 N2。"
+        },
+        {
+          "no": 582,
+          "word": "心構え",
+          "reading": "こころがまえ",
+          "accent": [
+            4
+          ],
+          "meaning": "心理準備（相關：心掛け 留意、留心）",
+          "pos": "名",
+          "example": "新しい職場に行く前に、心構えをしておこう。",
+          "exampleMeaning": "去新職場之前先做好心理準備。"
+        },
+        {
+          "no": 583,
+          "word": "学問",
+          "reading": "がくもん",
+          "accent": [
+            2
+          ],
+          "meaning": "學習、學問",
+          "pos": "名",
+          "example": "歴史は過去から学ぶための学問だ。",
+          "exampleMeaning": "歷史是從過去學習的學問。"
+        },
+        {
+          "no": 584,
+          "word": "分野",
+          "reading": "ぶんや",
+          "accent": [
+            1
+          ],
+          "meaning": "領域（＝ジャンル 種類、領域）",
+          "pos": "名",
+          "example": "彼は半導体の分野で長く働いてきた。",
+          "exampleMeaning": "他在半導體領域工作了很久。"
+        },
+        {
+          "no": 585,
+          "word": "取り組む",
+          "reading": "とりくむ",
+          "accent": [
+            3,
+            0
+          ],
+          "meaning": "致力（相關：取り組み 努力）",
+          "pos": "動",
+          "example": "チーム全員で不良品を減らす課題に取り組んでいる。",
+          "exampleMeaning": "全隊一起致力於減少不良品的課題。"
+        },
+        {
+          "no": 586,
+          "word": "意欲",
+          "reading": "いよく",
+          "accent": [
+            1
+          ],
+          "meaning": "積極、熱情",
+          "pos": "名",
+          "example": "新人の彼女は仕事への意欲がとても高い。",
+          "exampleMeaning": "新人的她對工作非常積極。"
+        },
+        {
+          "no": 587,
+          "word": "思いつく",
+          "reading": "おもいつく",
+          "accent": [
+            4,
+            0,
+            2
+          ],
+          "meaning": "想到（相關：思いつき 想起、點子）",
+          "pos": "動",
+          "example": "シャワーを浴びているときに、いい方法を思いついた。",
+          "exampleMeaning": "洗澡的時候想到了好辦法。"
+        },
+        {
+          "no": 588,
+          "word": "発明",
+          "reading": "はつめい",
+          "accent": [
+            0
+          ],
+          "meaning": "發明（相關：発明家 發明家）",
+          "pos": "名・する",
+          "example": "電話を発明したのはベルだと言われている。",
+          "exampleMeaning": "據說發明電話的是貝爾。"
+        },
+        {
+          "no": 589,
+          "word": "分析",
+          "reading": "ぶんせき",
+          "accent": [
+            0
+          ],
+          "meaning": "分析",
+          "pos": "名・する",
+          "example": "故障の原因を分析して、報告書にまとめた。",
+          "exampleMeaning": "分析故障原因，整理成報告。"
+        },
+        {
+          "no": 590,
+          "word": "継続",
+          "reading": "けいぞく",
+          "accent": [
+            0
+          ],
+          "meaning": "繼續、持續",
+          "pos": "名・する",
+          "example": "毎日少しでも継続することが大切だ。",
+          "exampleMeaning": "每天就算一點點也持續下去很重要。"
+        },
+        {
+          "no": 591,
+          "word": "ほんの",
+          "reading": "ほんの",
+          "accent": [],
+          "meaning": "一點點",
+          "pos": "連體",
+          "example": "ほんの気持ちですが、どうぞ受け取ってください。",
+          "exampleMeaning": "只是一點心意，請收下。"
+        },
+        {
+          "no": 592,
+          "word": "受け入れる",
+          "reading": "うけいれる",
+          "accent": [
+            0,
+            4
+          ],
+          "meaning": "接受、採納",
+          "pos": "動",
+          "example": "会社は社員の意見を受け入れて、休みを増やした。",
+          "exampleMeaning": "公司採納員工的意見，增加了假期。"
+        },
+        {
+          "no": 593,
+          "word": "キャンパス",
+          "reading": "キャンパス",
+          "accent": [
+            1
+          ],
+          "meaning": "校園",
+          "pos": "名",
+          "example": "春になると、キャンパスに桜が咲く。",
+          "exampleMeaning": "一到春天，校園裡櫻花盛開。"
+        },
+        {
+          "no": 594,
+          "word": "休講",
+          "reading": "きゅうこう",
+          "accent": [
+            0
+          ],
+          "meaning": "停課",
+          "pos": "名・する",
+          "example": "台風のため、午後の授業は休講になった。",
+          "exampleMeaning": "因為颱風，下午的課停課了。"
+        },
+        {
+          "no": 595,
+          "word": "講師",
+          "reading": "こうし",
+          "accent": [
+            1
+          ],
+          "meaning": "講師",
+          "pos": "名",
+          "example": "今日の講師は有名な料理研究家だ。",
+          "exampleMeaning": "今天的講師是有名的料理研究家。"
+        },
+        {
+          "no": 596,
+          "word": "学会",
+          "reading": "がっかい",
+          "accent": [
+            0
+          ],
+          "meaning": "學會",
+          "pos": "名",
+          "example": "教授は来月、海外の学会で発表する予定だ。",
+          "exampleMeaning": "教授預定下個月在國外的學會發表。"
+        },
+        {
+          "no": 597,
+          "word": "わずか",
+          "reading": "わずか",
+          "accent": [
+            1
+          ],
+          "meaning": "一點點、非常少",
+          "pos": "ナ形・副",
+          "example": "給料日まで、残りわずかなお金で生活している。",
+          "exampleMeaning": "到發薪日前，靠僅剩的一點錢過活。"
+        },
+        {
+          "no": 598,
+          "word": "論理的",
+          "reading": "ろんりてき",
+          "accent": [
+            0
+          ],
+          "meaning": "論說性的、合乎邏輯",
+          "pos": "ナ形",
+          "example": "会議では、論理的に説明しないと相手は納得しない。",
+          "exampleMeaning": "在會議上不合邏輯地說明，對方不會接受。"
+        },
+        {
+          "no": 599,
+          "word": "論じる",
+          "reading": "ろんじる",
+          "accent": [
+            0,
+            3
+          ],
+          "meaning": "論述",
+          "pos": "動",
+          "example": "この本は日本の働き方について論じている。",
+          "exampleMeaning": "這本書在論述日本的工作方式。"
+        },
+        {
+          "no": 600,
+          "word": "引用",
+          "reading": "いんよう",
+          "accent": [
+            0
+          ],
+          "meaning": "引用",
+          "pos": "名・する",
+          "example": "発表資料に新聞の記事を引用した。",
+          "exampleMeaning": "在發表資料中引用了報紙的報導。"
+        },
+        {
+          "no": 601,
+          "word": "訳す",
+          "reading": "やくす",
+          "accent": [
+            2
+          ],
+          "meaning": "翻譯",
+          "pos": "動",
+          "example": "好きな歌の歌詞を中国語に訳してみた。",
+          "exampleMeaning": "試著把喜歡的歌的歌詞翻成中文。"
+        },
+        {
+          "no": 602,
+          "word": "編集",
+          "reading": "へんしゅう",
+          "accent": [
+            0
+          ],
+          "meaning": "編輯（相關：編集者 編輯、編者）",
+          "pos": "名・する",
+          "example": "旅行の動画を編集して、家族に送った。",
+          "exampleMeaning": "把旅行的影片剪輯後傳給家人。"
+        },
+        {
+          "no": 603,
+          "word": "要旨",
+          "reading": "ようし",
+          "accent": [
+            1
+          ],
+          "meaning": "摘要",
+          "pos": "名",
+          "example": "会議の要旨をメールで全員に送った。",
+          "exampleMeaning": "用郵件把會議摘要寄給所有人。"
+        },
+        {
+          "no": 604,
+          "word": "明確",
+          "reading": "めいかく",
+          "accent": [
+            0
+          ],
+          "meaning": "明確",
+          "pos": "ナ形",
+          "example": "作業の担当を明確にしておかないと、ミスが起きる。",
+          "exampleMeaning": "不把作業負責人講清楚就會出錯。"
+        },
+        {
+          "no": 605,
+          "word": "挙げる",
+          "reading": "あげる",
+          "accent": [
+            0
+          ],
+          "meaning": "舉（例）",
+          "pos": "動",
+          "example": "具体的な例を挙げて説明してください。",
+          "exampleMeaning": "請舉具體的例子說明。"
+        },
+        {
+          "no": 606,
+          "word": "用いる",
+          "reading": "もちいる",
+          "accent": [
+            3,
+            0
+          ],
+          "meaning": "使用",
+          "pos": "動",
+          "example": "この料理には、地元でとれた野菜を用いている。",
+          "exampleMeaning": "這道料理使用當地產的蔬菜。"
+        },
+        {
+          "no": 607,
+          "word": "手書き",
+          "reading": "てがき",
+          "accent": [
+            0
+          ],
+          "meaning": "手寫",
+          "pos": "名",
+          "example": "手書きの年賀状をもらうと、うれしい。",
+          "exampleMeaning": "收到手寫的賀年卡很開心。"
+        },
+        {
+          "no": 608,
+          "word": "一気に",
+          "reading": "いっきに",
+          "accent": [
+            1
+          ],
+          "meaning": "一口氣",
+          "pos": "副",
+          "example": "おもしろくて、小説を一晩で一気に読んだ。",
+          "exampleMeaning": "太好看了，一個晚上一口氣把小說讀完。"
+        },
+        {
+          "no": 609,
+          "word": "完成",
+          "reading": "かんせい",
+          "accent": [
+            0
+          ],
+          "meaning": "完成",
+          "pos": "名・する",
+          "example": "三年かかって、新しい駅がついに完成した。",
+          "exampleMeaning": "花了三年，新車站終於完工了。"
+        }
+      ]
     }
   ]
 }
