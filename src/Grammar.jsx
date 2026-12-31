@@ -7,7 +7,19 @@ export const GRAMMAR_IMPORTED_KEY = "joe-tangocho-grammar-imported-v1";
 export const GRAMMAR_URL          = "/daily-grammar.json";
 
 export function loadGrammar() {
-  try { const v = JSON.parse(localStorage.getItem(GRAMMAR_KEY)); return Array.isArray(v) ? v : []; } catch { return []; }
+  try { const v = JSON.parse(localStorage.getItem(GRAMMAR_KEY)); return Array.isArray(v) ? fixGrammarIds(v) : []; } catch { return []; }
+}
+// Two daily batches on the same date used to give cards the same id. Give later copies their own id
+// (notes and review data stay on the card).
+export function fixGrammarIds(list) {
+  const used = new Set();
+  return list.map(g => {
+    if (!g || !used.has(g.id)) { if (g) used.add(g.id); return g; }
+    let id = `g${g.addedDate || ""}-${gKey(g)}`, n = 2;
+    while (used.has(id)) id = `g${g.addedDate || ""}-${gKey(g)}-${n++}`;
+    used.add(id);
+    return { ...g, id };
+  });
 }
 export function loadGrammarImported() {
   try { return new Set(JSON.parse(localStorage.getItem(GRAMMAR_IMPORTED_KEY)) || []); } catch { return new Set(); }
@@ -30,7 +42,7 @@ export function dailyToGrammar(data, existing, imported, today) {
       if (imported.has(key) || have.has(key)) continue;
       have.add(key);
       fresh.push({
-        id:`g${b.date}-${it.no ?? fresh.length}`, kind:"grammar",
+        id:`g${b.date}-${key}`, kind:"grammar",
         pattern:it.pattern, connect:it.connect||"", meaning:it.meaning||"", level:it.level||b.level||"N2",
         examples:it.example ? [{ja:it.example, zh:it.exampleMeaning||"", ...(it.exampleReading ? {kana:it.exampleReading} : {})}] : [],
         source:b.source||"", addedDate:it.addedDate||b.date, createdAt:today,
@@ -47,6 +59,12 @@ export function grammarAsReviewCard(g) {
 }
 
 const EMPTY = { pattern:"", connect:"", meaning:"", level:"N2", ja:"", zh:"" };
+const LEVEL_ORDER = ["N1","N2","N3","N4","N5"];
+// Sort by JLPT level (N1 first, no level last), then newest added first.
+export function sortGrammar(list) {
+  const rank = (g) => { const i = LEVEL_ORDER.indexOf(g.level); return i < 0 ? 99 : i; };
+  return [...list].sort((a,b) => rank(a)-rank(b) || gAddedDate(b).localeCompare(gAddedDate(a)));
+}
 
 export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadge, speakText, onAsk, onChanged, showToast, today }) {
   const [open,   setOpen]   = useState({});
@@ -55,6 +73,12 @@ export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadg
   const [noteId, setNoteId] = useState(null);
   const [noteTx, setNoteTx] = useState("");
   const [delId,  setDelId]  = useState(null);
+  const [lv,     setLv]     = useState("全部");
+
+  // 全部 / N1 / N2 / N3 always; N4 and N5 only when there is grammar at that level.
+  const levels = ["全部", ...LEVEL_ORDER.filter(l => ["N1","N2","N3"].includes(l) || grammar.some(g=>g.level===l))];
+  const countOf = (l) => l==="全部" ? grammar.length : grammar.filter(g=>g.level===l).length;
+  const shown = sortGrammar(lv==="全部" ? grammar : grammar.filter(g=>g.level===lv));
 
   function add() {
     if (!form.pattern.trim() || !form.meaning.trim()) { showToast("請填句型和意思"); return; }
@@ -80,11 +104,28 @@ export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadg
   return (
     <div style={{marginTop:18,fontFamily:"sans-serif"}}>
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
-        <span style={{fontSize:12,color:T.textSub}}>{grammar.length} 個文法 · 到期的會出現在「🔔 今日複習」</span>
+        <span style={{fontSize:12,color:T.textSub}}>{shown.length} 個文法 · 到期的會出現在「🔔 今日複習」</span>
         <button onClick={()=>{setAdding(a=>!a);setForm(EMPTY);}}
           style={{marginLeft:"auto",background:adding?"none":"#EC4899",color:adding?T.textSub:"#fff",border:adding?`1px solid ${dark?"#444":"#E5E7EB"}`:"none",borderRadius:14,padding:"6px 14px",fontSize:12,cursor:"pointer",fontWeight:600}}>
           {adding?"✕ 取消":"+ 新增文法"}
         </button>
+      </div>
+
+      <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center",marginBottom:12}}>
+        <span style={{fontSize:12,color:T.textSub}}>分類：</span>
+        {levels.map(l=>{
+          const act = lv===l;
+          const c = l==="全部" ? null : LC[l];
+          return (
+            <button key={l} onClick={()=>setLv(l)} style={{
+              padding:"5px 14px",borderRadius:18,fontSize:12,cursor:"pointer",fontFamily:"sans-serif",
+              fontWeight:act?700:400,transition:"all .15s",
+              background:act?(c?c.bg:dark?"#2E2E2E":"#F9FAFB"):dark?"rgba(255,255,255,.06)":"rgba(255,255,255,.6)",
+              border:act?`1.5px solid ${c?c.border:dark?"#555":"#D1D5DB"}`:`1px solid ${dark?"rgba(255,255,255,.1)":"rgba(0,0,0,.08)"}`,
+              color:act?(c?c.text:dark?"#F5F5F5":"#374151"):dark?"#A0A0A0":"#666E7B",
+            }}>{l} ({countOf(l)})</button>
+          );
+        })}
       </div>
 
       {adding && (
@@ -111,7 +152,10 @@ export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadg
       )}
 
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))",gap:12}}>
-        {grammar.map(g=>{
+        {grammar.length>0 && shown.length===0 && (
+          <div style={{gridColumn:"1/-1",textAlign:"center",padding:"30px 10px",color:T.textSub,fontSize:13}}>✿ 還沒有 {lv} 的文法。</div>
+        )}
+        {shown.map(g=>{
           const c = LC[g.level] || LC.N2;
           const badge = srsBadge(g, dark);
           const isOpen = open[g.id];

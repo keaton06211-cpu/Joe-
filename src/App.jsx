@@ -3,7 +3,7 @@ import * as GD from "./googleDrive";
 import AskAI from "./AskAI";
 import QuizPanel, { QUIZ_KEY, loadQuizLog } from "./Quiz";
 import CardPic, { picOf } from "./CardPic";
-import GrammarPanel, { GRAMMAR_KEY, GRAMMAR_IMPORTED_KEY, GRAMMAR_URL, loadGrammar, loadGrammarImported, dailyToGrammar, grammarAsReviewCard, gKey } from "./Grammar";
+import GrammarPanel, { GRAMMAR_KEY, GRAMMAR_IMPORTED_KEY, GRAMMAR_URL, loadGrammar, loadGrammarImported, dailyToGrammar, grammarAsReviewCard, gKey, fixGrammarIds } from "./Grammar";
 
 // ── Constants ────────────────────────────────────────────────────
 const JLPT_LEVELS = ["全部","N5","N4","N3","N2","N1"];
@@ -593,7 +593,7 @@ export default function App() {
       const gCount = Array.isArray(parsed.grammar) ? parsed.grammar.length : 0;
       if (!skipConfirm && !window.confirm(`要用雲端備份（${parsed.words.length} 個單字${gCount?`、${gCount} 個文法`:""}${when?"，"+when:""}）取代目前的單字本嗎？`)) return;
       setWords(parsed.words);
-      if (Array.isArray(parsed.grammar)) setGrammar(parsed.grammar);
+      if (Array.isArray(parsed.grammar)) setGrammar(fixGrammarIds(parsed.grammar));
       if (Array.isArray(parsed.quizLog)) setQuizLog(parsed.quizLog);
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
