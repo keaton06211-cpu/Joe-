@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import * as GD from "./googleDrive";
 import AskAI from "./AskAI";
 import QuizPanel, { QUIZ_KEY, loadQuizLog } from "./Quiz";
+import { GQ_DONE_KEY, loadGQDone, mergeGQDone, qKey } from "./GrammarQuiz";
 import CardPic, { picOf } from "./CardPic";
 import GrammarPanel, { GRAMMAR_KEY, GRAMMAR_IMPORTED_KEY, GRAMMAR_URL, loadGrammar, loadGrammarImported, dailyToGrammar, grammarAsReviewCard, gKey, fixGrammarIds } from "./Grammar";
 
@@ -309,6 +310,7 @@ export default function App() {
   const [noteEdit,     setNoteEdit]     = useState(null);   // {id, word, text}
   const [grammar,      setGrammar]      = useState(loadGrammar);
   const [quizLog,      setQuizLog]      = useState(loadQuizLog);
+  const [gqDone,       setGqDone]       = useState(loadGQDone);   // AI 出題 questions already done
   const [askOpen,      setAskOpen]      = useState(null);   // {item} — item null = general question
   const [toast,        setToast]        = useState(null);
   const [speaking,     setSpeaking]     = useState(null);
@@ -328,6 +330,8 @@ export default function App() {
   grammarRef.current = grammar;
   const quizRef = useRef(quizLog);
   quizRef.current = quizLog;
+  const gqRef = useRef(gqDone);
+  gqRef.current = gqDone;
   const dailyBusy = useRef(false);
 
   // ── Persistence ────────────────────────────────────────────────
@@ -340,6 +344,9 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(QUIZ_KEY, JSON.stringify(quizLog)); } catch {}
   }, [quizLog]);
+  useEffect(() => {
+    try { localStorage.setItem(GQ_DONE_KEY, JSON.stringify(gqDone)); } catch {}
+  }, [gqDone]);
 
   // ── Daily words: fetched on open and whenever the app comes back to the front
   useEffect(() => {
@@ -529,6 +536,11 @@ export default function App() {
   const askGrammar = (g) => setAskOpen({ item:{ kind:"grammar", id:g.id, word:g.pattern, reading:g.connect, meaning:g.meaning } });
 
   // Daily quiz finished: save the score, and put wrong words back into today's review.
+  function handleGQAnswered(q) {
+    setGqDone(p => mergeGQDone(p, [{ k:qKey(q.full), s:String(q.full).slice(0,100), p:q.pattern, at:new Date().toISOString() }]));
+    scheduleAutoBackup();
+  }
+
   function handleQuizFinish(r) {
     setQuizLog(p => [...p, { ...r, at: new Date().toISOString() }].slice(-200));
     if (r.wrongIds.length) {
@@ -572,7 +584,7 @@ export default function App() {
   async function handleBackup() {
     setDriveStatus("saving");
     try {
-      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current,quizLog:quizRef.current});
+      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current,quizLog:quizRef.current,grammarQuizDone:gqRef.current});
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       setNeedRelogin(false);
       showToast("☁ 已備份到 Google 雲端硬碟！");
@@ -595,6 +607,7 @@ export default function App() {
       setWords(parsed.words);
       if (Array.isArray(parsed.grammar)) setGrammar(fixGrammarIds(parsed.grammar));
       if (Array.isArray(parsed.quizLog)) setQuizLog(parsed.quizLog);
+      if (Array.isArray(parsed.grammarQuizDone)) setGqDone(p => mergeGQDone(p, parsed.grammarQuizDone));
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       showToast(`☁ 已還原 ${parsed.words.length} 個單字！`);
     } catch (e) {
@@ -618,7 +631,7 @@ export default function App() {
   async function runAutoBackup() {
     if (!GD.signedInEmail()) { setNeedRelogin(true); return; }
     try {
-      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current,quizLog:quizRef.current});
+      await GD.backupToDrive({version:1,savedAt:new Date().toISOString(),words:wordsRef.current,grammar:grammarRef.current,quizLog:quizRef.current,grammarQuizDone:gqRef.current});
       localStorage.setItem(SYNCED_KEY, String(Date.now()));
       setNeedRelogin(false);
       showToast("☁ 已自動備份");
@@ -752,7 +765,7 @@ export default function App() {
                   {q:"卡片背面的圖片是哪來的？",a:"第一次翻到背面時，App 會到 Wikimedia Commons（維基共享資源，免費、不用金鑰）找和這個字相關的照片，找到後存在卡片上。按「換一張」看下一張，按「隱藏」就不顯示。比較抽象、拍不出來的字（例如 気を抜く）不會配圖。自己上傳的圖片會優先顯示。圖片下方會標示作者和授權，點一下可以看圖片的出處頁。"},
                   {q:"今日新增在哪裡看？",a:"點上方「🌱 今日新增」，只會顯示今天新增的單字，卡片和單字本一樣可以翻面、朗讀、問 AI、加注記。按「📝 考今天的字」可以直接考這些字。"},
                   {q:"每日單字考試怎麼用？",a:"點上方「📝 考試」，預設考今天新增的單字（今天沒有就考最近一天，也可以點別的日期）。每個字出一題四選一，題型會混合：漢字選讀音、單字選中文意思、中文選單字。答完會顯示正確答案，可以按 🔊 聽讀音。考完會顯示分數，答錯的字會馬上排進「🔔 今日複習」，也可以按「重考錯的」。每次成績都會存下來，並一起備份到 Google 雲端硬碟。"},
-                  {q:"文法怎麼用？",a:"點上方「📖 文法」，每張文法卡有句型、接續方式、中文意思和例句，點一下展開，可以朗讀例句、問 AI、加注記。卡片下方會顯示新增日期。到期的文法會和單字一起出現在「🔔 今日複習」。文法也會一起備份到 Google 雲端硬碟。"},
+                  {q:"文法怎麼用？",a:"點上方「📖 文法」，每張文法卡有句型、接續方式、中文意思和例句，點一下展開，可以朗讀例句、問 AI、加注記。卡片下方會顯示新增日期。按「🎯 AI 出題」可以選等級、範圍、題型和題數，AI 只用你有的文法出排序題和選擇題，答完馬上看對錯和解說，答錯的會排進「🔔 今日複習」，也可以重做錯的。做過的題目會記下來，不會再出現。到期的文法會和單字一起出現在「🔔 今日複習」。文法也會一起備份到 Google 雲端硬碟。"},
                 ]},
                 {cat:"☁ 備份還原",color:"#3B82F6",bg:dark?"#0A1A2A":"#EFF6FF",border:dark?"#1A3A5A":"#93C5FD",items:[
                   {q:"如何備份？",a:"先點「G 登入 Google」，再點「☁ 備份」，資料會存到 Google 雲端硬碟的 joe_tangocho_backup.json。之後每次備份都會更新同一個檔案。"},
@@ -921,7 +934,8 @@ export default function App() {
         {/* Grammar Tab */}
         {tab==="grammar" && (
           <GrammarPanel grammar={grammar} setGrammar={setGrammar} dark={dark} T={T} LC={LC} srsBadge={srsBadge}
-            speakText={speakText} onAsk={askGrammar} onChanged={scheduleAutoBackup} showToast={showToast} today={localDate()}/>
+            speakText={speakText} onAsk={askGrammar} onChanged={scheduleAutoBackup} showToast={showToast} today={localDate()}
+            quizDone={gqDone} onQuizAnswered={handleGQAnswered}/>
         )}
 
         {/* Handwriting Tab */}

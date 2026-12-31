@@ -1,4 +1,5 @@
 import { useState } from "react";
+import GrammarQuiz from "./GrammarQuiz";
 
 // 文法分頁：每張文法卡有句型、接續方式、中文意思、例句和注記。
 // 到期的文法會和單字一起出現在「今日複習」。
@@ -66,7 +67,7 @@ export function sortGrammar(list) {
   return [...list].sort((a,b) => rank(a)-rank(b) || gAddedDate(b).localeCompare(gAddedDate(a)));
 }
 
-export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadge, speakText, onAsk, onChanged, showToast, today }) {
+export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadge, speakText, onAsk, onChanged, showToast, today, quizDone, onQuizAnswered }) {
   const [open,   setOpen]   = useState({});
   const [adding, setAdding] = useState(false);
   const [form,   setForm]   = useState(EMPTY);
@@ -74,6 +75,13 @@ export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadg
   const [noteTx, setNoteTx] = useState("");
   const [delId,  setDelId]  = useState(null);
   const [lv,     setLv]     = useState("全部");
+  const [quiz,   setQuiz]   = useState(false);
+
+  // A grammar point answered wrong in AI 出題 goes back into 今日複習.
+  function quizWrong(pattern) {
+    setGrammar(p => p.map(g => g.pattern===pattern ? {...g, srs:{stage:0, nextReview:Date.now(), lastReview:g.srs?.lastReview || null}} : g));
+    onChanged();
+  }
 
   // 全部 / N1 / N2 / N3 always; N4 and N5 only when there is grammar at that level.
   const levels = ["全部", ...LEVEL_ORDER.filter(l => ["N1","N2","N3"].includes(l) || grammar.some(g=>g.level===l))];
@@ -103,10 +111,16 @@ export default function GrammarPanel({ grammar, setGrammar, dark, T, LC, srsBadg
 
   return (
     <div style={{marginTop:18,fontFamily:"sans-serif"}}>
+      {quiz && <GrammarQuiz grammar={grammar} dark={dark} T={T} LC={LC} today={today} addedOf={gAddedDate}
+        done={quizDone||[]} onAnswered={onQuizAnswered||(()=>{})} onWrong={quizWrong} onClose={()=>setQuiz(false)}/>}
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
         <span style={{fontSize:12,color:T.textSub}}>{shown.length} 個文法 · 到期的會出現在「🔔 今日複習」</span>
+        {grammar.length>0 && (
+          <button onClick={()=>setQuiz(true)}
+            style={{marginLeft:"auto",background:dark?"#2E2E2E":"#fff",border:"1px solid #F9A8D4",borderRadius:14,padding:"6px 12px",fontSize:12,cursor:"pointer",color:dark?"#F9A8D4":"#9D174D",fontWeight:600}}>🎯 AI 出題</button>
+        )}
         <button onClick={()=>{setAdding(a=>!a);setForm(EMPTY);}}
-          style={{marginLeft:"auto",background:adding?"none":"#EC4899",color:adding?T.textSub:"#fff",border:adding?`1px solid ${dark?"#444":"#E5E7EB"}`:"none",borderRadius:14,padding:"6px 14px",fontSize:12,cursor:"pointer",fontWeight:600}}>
+          style={{marginLeft:grammar.length>0?0:"auto",background:adding?"none":"#EC4899",color:adding?T.textSub:"#fff",border:adding?`1px solid ${dark?"#444":"#E5E7EB"}`:"none",borderRadius:14,padding:"6px 14px",fontSize:12,cursor:"pointer",fontWeight:600}}>
           {adding?"✕ 取消":"+ 新增文法"}
         </button>
       </div>
