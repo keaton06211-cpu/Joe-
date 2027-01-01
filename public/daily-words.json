@@ -3849,6 +3849,39 @@
           "exampleMeaning": "這支筆沒水了，要買新的。"
         }
       ]
+    },
+    {
+      "date": "2027-01-01",
+      "source": "每日 3 個 N1 單字",
+      "level": "N1",
+      "words": [
+        {
+          "no": "N1-1",
+          "word": "懸念",
+          "reading": "けねん",
+          "accent": [
+            0
+          ],
+          "meaning": "擔憂；憂慮",
+          "pos": "名・する",
+          "level": "N1",
+          "example": "景気の先行きに懸念が広がっている。",
+          "exampleMeaning": "大家對景氣前景的擔憂正在擴大。"
+        },
+        {
+          "no": "N1-2",
+          "word": "損なう",
+          "reading": "そこなう",
+          "accent": [
+            3
+          ],
+          "meaning": "損害；破壞",
+          "pos": "動",
+          "level": "N1",
+          "example": "睡眠不足が続くと健康を損なう恐れがある。",
+          "exampleMeaning": "持續睡眠不足，恐怕會損害健康。"
+        }
+      ]
     }
   ]
 }
