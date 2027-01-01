@@ -3565,6 +3565,290 @@
           "exampleMeaning": "花了三年，新車站終於完工了。"
         }
       ]
+    },
+    {
+      "date": "2027-01-01",
+      "source": "Joe 的單字書 第5章 電腦（智慧型手機） p.117-119",
+      "level": "N2",
+      "words": [
+        {
+          "no": 610,
+          "word": "起動",
+          "reading": "きどう",
+          "accent": [
+            0
+          ],
+          "meaning": "啟動（相關：再起動 重新啟動）",
+          "pos": "名・する",
+          "example": "アプリが起動しないので、スマホを再起動した。",
+          "exampleMeaning": "App 打不開，所以把手機重新開機了。"
+        },
+        {
+          "no": 611,
+          "word": "本体",
+          "reading": "ほんたい",
+          "accent": [
+            1,
+            0
+          ],
+          "meaning": "主機、本體",
+          "pos": "名",
+          "example": "カメラの本体とレンズを別々に買った。",
+          "exampleMeaning": "相機機身和鏡頭分開買了。"
+        },
+        {
+          "no": 612,
+          "word": "キーボード",
+          "reading": "キーボード",
+          "accent": [
+            3
+          ],
+          "meaning": "鍵盤",
+          "pos": "名",
+          "example": "キーボードにコーヒーをこぼしてしまった。",
+          "exampleMeaning": "把咖啡灑到鍵盤上了。"
+        },
+        {
+          "no": 613,
+          "word": "ディスプレイ",
+          "reading": "ディスプレイ",
+          "accent": [],
+          "meaning": "顯示器、螢幕",
+          "pos": "名",
+          "example": "仕事用にディスプレイをもう一台つないだ。",
+          "exampleMeaning": "為了工作又多接了一台螢幕。"
+        },
+        {
+          "no": 614,
+          "word": "接続",
+          "reading": "せつぞく",
+          "accent": [
+            0
+          ],
+          "meaning": "連接",
+          "pos": "名・する",
+          "example": "ホテルのWi-Fiに接続できない。",
+          "exampleMeaning": "連不上飯店的 Wi-Fi。"
+        },
+        {
+          "no": 615,
+          "word": "検索",
+          "reading": "けんさく",
+          "accent": [
+            0
+          ],
+          "meaning": "搜尋",
+          "pos": "名・する",
+          "example": "わからない言葉は、まずネットで検索してみる。",
+          "exampleMeaning": "不懂的詞先上網搜尋看看。"
+        },
+        {
+          "no": 616,
+          "word": "転送",
+          "reading": "てんそう",
+          "accent": [
+            0
+          ],
+          "meaning": "傳送、轉寄",
+          "pos": "名・する",
+          "example": "会社のメールをスマホに転送する設定にした。",
+          "exampleMeaning": "設定把公司郵件轉寄到手機。"
+        },
+        {
+          "no": 617,
+          "word": "文書",
+          "reading": "ぶんしょ",
+          "accent": [
+            1
+          ],
+          "meaning": "文件",
+          "pos": "名",
+          "example": "会議で使う文書を印刷しておいた。",
+          "exampleMeaning": "先把會議要用的文件印好了。"
+        },
+        {
+          "no": 618,
+          "word": "設定",
+          "reading": "せってい",
+          "accent": [
+            0
+          ],
+          "meaning": "設定",
+          "pos": "名・する",
+          "example": "目覚ましを六時に設定した。",
+          "exampleMeaning": "把鬧鐘設定在六點。"
+        },
+        {
+          "no": 619,
+          "word": "余白",
+          "reading": "よはく",
+          "accent": [
+            0
+          ],
+          "meaning": "空白、留白",
+          "pos": "名",
+          "example": "ノートの余白に単語の意味を書いた。",
+          "exampleMeaning": "在筆記本的空白處寫了單字意思。"
+        },
+        {
+          "no": 620,
+          "word": "フォント",
+          "reading": "フォント",
+          "accent": [
+            1
+          ],
+          "meaning": "字型",
+          "pos": "名",
+          "example": "発表資料のフォントを読みやすいものに変えた。",
+          "exampleMeaning": "把簡報的字型換成好讀的。"
+        },
+        {
+          "no": 621,
+          "word": "カーソル",
+          "reading": "カーソル",
+          "accent": [
+            1,
+            0
+          ],
+          "meaning": "游標",
+          "pos": "名",
+          "example": "カーソルを文の最後に合わせてから入力する。",
+          "exampleMeaning": "把游標移到句尾再輸入。"
+        },
+        {
+          "no": 622,
+          "word": "改行",
+          "reading": "かいぎょう",
+          "accent": [
+            0
+          ],
+          "meaning": "換行",
+          "pos": "名・する",
+          "example": "長いメールは、適当に改行すると読みやすい。",
+          "exampleMeaning": "長郵件適度換行會比較好讀。"
+        },
+        {
+          "no": 623,
+          "word": "区切る",
+          "reading": "くぎる",
+          "accent": [
+            2
+          ],
+          "meaning": "分段、隔開（相關：区切り 分段、段落）",
+          "pos": "動",
+          "example": "部屋をカーテンで二つに区切った。",
+          "exampleMeaning": "用窗簾把房間隔成兩半。"
+        },
+        {
+          "no": 624,
+          "word": "貼り付ける",
+          "reading": "はりつける",
+          "accent": [
+            4
+          ],
+          "meaning": "貼上",
+          "pos": "動",
+          "example": "地図のリンクをコピーして、メッセージに貼り付けた。",
+          "exampleMeaning": "複製地圖連結貼到訊息裡。"
+        },
+        {
+          "no": 625,
+          "word": "強調",
+          "reading": "きょうちょう",
+          "accent": [
+            0
+          ],
+          "meaning": "強調",
+          "pos": "名・する",
+          "example": "先生は安全のルールを何度も強調した。",
+          "exampleMeaning": "老師再三強調安全規則。"
+        },
+        {
+          "no": 626,
+          "word": "拡大",
+          "reading": "かくだい",
+          "accent": [
+            0
+          ],
+          "meaning": "擴大、放大（↔縮小 縮小）",
+          "pos": "名・する",
+          "example": "小さい字が読めないので、画面を拡大した。",
+          "exampleMeaning": "小字看不清楚，所以把畫面放大。"
+        },
+        {
+          "no": 627,
+          "word": "消去",
+          "reading": "しょうきょ",
+          "accent": [
+            1,
+            0
+          ],
+          "meaning": "刪除",
+          "pos": "名・する",
+          "example": "古い写真を消去して、スマホの容量を空けた。",
+          "exampleMeaning": "刪掉舊照片，空出手機容量。"
+        },
+        {
+          "no": 628,
+          "word": "上書き保存",
+          "reading": "うわがきほぞん",
+          "accent": [],
+          "meaning": "存檔（覆蓋原檔）",
+          "pos": "名・する",
+          "example": "間違えて古いファイルに上書き保存してしまった。",
+          "exampleMeaning": "不小心覆蓋存到舊檔案上了。"
+        },
+        {
+          "no": 629,
+          "word": "順序",
+          "reading": "じゅんじょ",
+          "accent": [
+            1
+          ],
+          "meaning": "順序",
+          "pos": "名",
+          "example": "説明書の順序どおりに組み立ててください。",
+          "exampleMeaning": "請照說明書的順序組裝。"
+        },
+        {
+          "no": 630,
+          "word": "印刷",
+          "reading": "いんさつ",
+          "accent": [
+            0
+          ],
+          "meaning": "印刷、列印（相關：プリントアウト 列印）",
+          "pos": "名・する",
+          "example": "コンビニで写真を印刷した。",
+          "exampleMeaning": "在便利商店印了照片。"
+        },
+        {
+          "no": 631,
+          "word": "プリンター",
+          "reading": "プリンター",
+          "accent": [
+            2,
+            0
+          ],
+          "meaning": "印表機",
+          "pos": "名",
+          "example": "プリンターの紙が詰まって動かない。",
+          "exampleMeaning": "印表機卡紙不動了。"
+        },
+        {
+          "no": 632,
+          "word": "インク",
+          "reading": "インク",
+          "accent": [
+            0,
+            1
+          ],
+          "meaning": "墨水",
+          "pos": "名",
+          "example": "このペンはインクが切れたので、新しいのを買う。",
+          "exampleMeaning": "這支筆沒水了，要買新的。"
+        }
+      ]
     }
   ]
 }
