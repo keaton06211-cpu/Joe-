@@ -278,9 +278,16 @@ function srsBadge(w, dark) {
   return m[s] || m.new;
 }
 
-function calcSRS(stage, remembered) {
-  const next = remembered ? Math.min(stage+1, SRS_INTERVALS.length-1) : Math.max(0, stage-1);
-  return { stage:next, nextReview:Date.now()+SRS_INTERVALS[next]*86400000 };
+// result: "remembered" → next stage; "fuzzy" → same stage, back tomorrow; "forgot" → stage 1 (1 day).
+// true/false still work as remembered/forgot.
+function calcSRS(stage, result) {
+  const r = result===true ? "remembered" : result===false ? "forgot" : result;
+  if (r==="remembered") {
+    const next = Math.min(stage+1, SRS_INTERVALS.length-1);
+    return { stage:next, nextReview:Date.now()+SRS_INTERVALS[next]*86400000 };
+  }
+  if (r==="fuzzy") return { stage, nextReview:Date.now()+86400000 };
+  return { stage:0, nextReview:Date.now()+SRS_INTERVALS[0]*86400000 };
 }
 
 // ── Icons ────────────────────────────────────────────────────────
@@ -561,18 +568,23 @@ export default function App() {
   }
 
   // ── SRS ────────────────────────────────────────────────────────
-  function handleReviewAnswer(wordId, remembered) {
+  function handleReviewAnswer(wordId, result) {
     const step = (w) => {
       if (w.id!==wordId) return w;
       const cur = w.srs?w.srs.stage:0;
-      const {stage,nextReview} = calcSRS(cur, remembered);
+      const {stage,nextReview} = calcSRS(cur, result);
       return {...w, srs:{stage, nextReview, lastReview:Date.now()}};
     };
     if (String(wordId).startsWith("g")) setGrammar(p=>p.map(step));
     else setWords(p=>p.map(step));
     setReviewFlip(false);
     setReviewIdx(i=>i+1);
-    showToast(remembered?"✓ 記得！繼續加油 🎉":"✗ 已重設，下次再試 💪");
+    const r = result===true ? "remembered" : result===false ? "forgot" : result;
+    const list = String(wordId).startsWith("g") ? grammarRef.current : wordsRef.current;
+    const cur = list.find(w=>w.id===wordId)?.srs?.stage ?? 0;
+    if (r==="remembered") { const n=Math.min(cur+1,SRS_INTERVALS.length-1); showToast(`✓ 記得！${SRS_INTERVALS[n]} 天後再複習 🎉`); }
+    else if (r==="fuzzy") showToast(`〜 模糊：維持第 ${cur+1} 級，明天再看一次`);
+    else showToast("✗ 忘了：回到第 1 級，明天再複習 💪");
   }
 
   // ── Drive ──────────────────────────────────────────────────────
@@ -748,8 +760,8 @@ export default function App() {
                   {q:"如何朗讀例句？",a:"翻到卡片背面，每句例句右側有「🔊」按鈕。"},
                 ]},
                 {cat:"🔔 遺忘曲線複習",color:"#EC4899",bg:dark?"#2A1A1E":"#FDF2F8",border:dark?"#4A2A3A":"#F9A8D4",items:[
-                  {q:"遺忘曲線是什麼？",a:"基於 Ebbinghaus 遺忘曲線，系統自動安排複習時間：1→2→4→7→14→30→60 天遞增，答對升級、答錯降級。"},
-                  {q:"如何使用今日複習？",a:"點擊上方「🔔 今日複習」分頁，看到單字後點「翻面看答案」，再按「✓ 記得」或「✗ 忘了」給予回饋。"},
+                  {q:"遺忘曲線是什麼？",a:"基於 Ebbinghaus 遺忘曲線，系統自動安排複習時間：1→2→4→7→14→30→60 天遞增。按「✓ 記得」升一級；「〜 模糊」維持同一級、明天再出現一次；「✗ 忘了」回到第 1 級、明天再複習。"},
+                  {q:"如何使用今日複習？",a:"點擊上方「🔔 今日複習」分頁，看到單字後點「翻面看答案」，再按「✗ 忘了」「〜 模糊」或「✓ 記得」給予回饋。"},
                   {q:"卡片上的狀態標籤是什麼意思？",a:"未學習＝從未複習；需複習＝已到期；明天到期＝明天需複習；複習中＝已安排未來日期；已熟悉＝通過最高等級。"},
                 ]},
                 {cat:"📅 每日單字",color:"#22C55E",bg:dark?"#0A1F12":"#F0FDF4",border:dark?"#1A4A2A":"#86EFAC",items:[
@@ -1453,13 +1465,17 @@ function ReviewPanel({ dueWords, reviewIdx, setReviewIdx, reviewFlip, setReviewF
       {!word.isGrammar && <PronounceCheck key={word.id} word={word} dark={dark} T={T}/>}
 
       {reviewFlip ? (
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:14}}>
-          <button onClick={()=>onAnswer(word.id,false)}
-            style={{background:dark?"#2A1A1A":"#FEF2F2",border:"1.5px solid #FCA5A5",borderRadius:16,padding:"14px",fontSize:15,cursor:"pointer",color:"#EF4444",fontFamily:"sans-serif",fontWeight:700}}>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginTop:14}}>
+          <button onClick={()=>onAnswer(word.id,"forgot")}
+            style={{background:dark?"#2A1A1A":"#FEF2F2",border:"1.5px solid #FCA5A5",borderRadius:16,padding:"14px 6px",fontSize:15,cursor:"pointer",color:"#EF4444",fontFamily:"sans-serif",fontWeight:700}}>
             ✗ 忘了
           </button>
-          <button onClick={()=>onAnswer(word.id,true)}
-            style={{background:dark?"#1A2A1A":"#F0FDF4",border:"1.5px solid #86EFAC",borderRadius:16,padding:"14px",fontSize:15,cursor:"pointer",color:"#16A34A",fontFamily:"sans-serif",fontWeight:700}}>
+          <button onClick={()=>onAnswer(word.id,"fuzzy")}
+            style={{background:dark?"#2A2410":"#FFFBEB",border:"1.5px solid #FCD34D",borderRadius:16,padding:"14px 6px",fontSize:15,cursor:"pointer",color:dark?"#FCD34D":"#B45309",fontFamily:"sans-serif",fontWeight:700}}>
+            〜 模糊
+          </button>
+          <button onClick={()=>onAnswer(word.id,"remembered")}
+            style={{background:dark?"#1A2A1A":"#F0FDF4",border:"1.5px solid #86EFAC",borderRadius:16,padding:"14px 6px",fontSize:15,cursor:"pointer",color:"#16A34A",fontFamily:"sans-serif",fontWeight:700}}>
             ✓ 記得
           </button>
         </div>
