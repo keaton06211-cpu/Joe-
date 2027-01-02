@@ -4274,6 +4274,49 @@
           "exampleMeaning": "明天終於要開始新工作了。"
         }
       ]
+    },
+    {
+      "date": "2027-01-02",
+      "source": "每日 3 個 N1 單字",
+      "level": "N1",
+      "words": [
+        {
+          "no": "N1-1",
+          "word": "払拭",
+          "reading": "ふっしょく",
+          "accent": [
+            0
+          ],
+          "meaning": "消除；一掃（疑慮、不安）",
+          "pos": "名・する",
+          "level": "N1",
+          "example": "社長は会見で、消費者の不安を払拭しようと努めた。",
+          "exampleMeaning": "社長在記者會上努力消除消費者的不安。"
+        },
+        {
+          "no": "N1-2",
+          "word": "目論む",
+          "reading": "もくろむ",
+          "accent": [
+            3
+          ],
+          "meaning": "策劃；圖謀；打算",
+          "pos": "動",
+          "level": "N1",
+          "example": "彼は会社を乗っ取ろうと目論んでいたらしい。",
+          "exampleMeaning": "他似乎一直在圖謀奪取公司。"
+        },
+        {
+          "no": "N1-3",
+          "word": "頑なに",
+          "reading": "かたくなに",
+          "meaning": "頑固地；固執地",
+          "pos": "副",
+          "level": "N1",
+          "example": "彼女は最後まで頑なに証言を拒んだ。",
+          "exampleMeaning": "她直到最後都固執地拒絕作證。"
+        }
+      ]
     }
   ]
 }
